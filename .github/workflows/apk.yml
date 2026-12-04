@@ -1,0 +1,46 @@
+name: Build Navix APK
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Signing key (optional secret)
+        env:
+          KS_B64: ${{ secrets.NAVIX_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/navix.jks"
+            echo "KS_PATH=$RUNNER_TEMP/navix.jks" >> "$GITHUB_ENV"
+          fi
+      - name: Build
+        working-directory: android
+        env:
+          KS_PASS: ${{ secrets.NAVIX_KEYSTORE_PASS }}
+          VCODE: ${{ github.run_number }}
+        run: gradle assembleRelease --no-daemon
+      - run: cp android/app/build/outputs/apk/release/app-release.apk Navix.apk
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest-apk -y --cleanup-tag || true
+          gh release create latest-apk Navix.apk \
+            --title "Navix APK — build ${{ github.run_number }}" \
+            --notes "حمّل Navix.apk وثبّته على أندرويد." --latest

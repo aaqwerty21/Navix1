@@ -1,0 +1,19 @@
+{
+  "name": "Navix — Drive Smarter. Live Safer.",
+  "short_name": "Navix",
+  "id": "/Navix1/",
+  "start_url": "/Navix1/index.html",
+  "scope": "/Navix1/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070B16",
+  "theme_color": "#070B16",
+  "lang": "ar",
+  "dir": "rtl",
+  "description": "ملاحة ذكية بالخرائط الحقيقية، تنبيهات الكاميرات والإشارات، والواقع المعزز",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

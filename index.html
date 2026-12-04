@@ -9,6 +9,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Navix">
 <title>Navix</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{
   --bg:#070B16;--surface:#0F1526;--raised:#161E33;--glass:rgba(255,255,255,.07);--glass-b:rgba(255,255,255,.14);
@@ -1677,6 +1680,7 @@ function stopRealDrive(){if(!RD)return;document.getElementById('zoomFab').style.
   try{RD.marker&&RD.marker.remove()}catch(e){}
   document.getElementById('rmap').style.display='none';['mapwrap','fog'].forEach(id=>document.getElementById(id).style.display='')}
 
+if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 /* ================= Boot ================= */
 function grantPerm(allow){Sound.unlock();Voice.unlock();cfg.locAllowed=!!allow;if(allow)startWatch();setSetting('perm',true);document.getElementById('perm').classList.remove('on')}
 document.addEventListener('pointerdown',()=>Sound.unlock(),{once:true});
