@@ -80,6 +80,8 @@ input{font:inherit;color:inherit}
 .search{display:flex;align-items:center;gap:10px;height:54px;padding:0 8px 0 14px;margin-top:18px;border-radius:18px;border:1px solid var(--glass-b);background:var(--glass);width:100%;text-align:start;color:var(--muted)}
 .search .mic{margin-inline-start:auto;width:38px;height:38px;border-radius:50%;background:var(--sel);display:grid;place-items:center;color:var(--accent)}
 .mapcard{position:relative;height:236px;margin-top:16px;overflow:hidden;border-radius:22px;border:1px solid var(--glass-b);box-shadow:var(--shadow);background:var(--sky)}
+.mapbtn{position:absolute;width:42px;height:42px;border-radius:50%;background:var(--surface);color:var(--text);box-shadow:var(--shadow);border:1px solid var(--glass-b);display:grid;place-items:center;font-size:20px;z-index:4}
+
 .mapcard .inner{position:absolute;inset:0;transition:transform .6s}
 .mapcard .inner.t3d{transform-origin:50% 70%;transform:perspective(600px) rotateX(56deg) scale(1.8)}
 .mapcard svg{width:100%;height:100%;display:block}
@@ -353,6 +355,7 @@ input[type=range].vol{width:100%;accent-color:var(--accent);height:28px}
     <div class="fileWarn" id="fileWarn"></div>
     <div class="mapcard" id="homeMap">
       <div class="inner" id="homeInner"></div>
+      <button class="mapbtn" id="homeLoc" style="bottom:10px;inset-inline-end:10px;display:none" onclick="homeRecenter()" aria-label="my location">◎</button>
       <div class="viewtoggle"><button data-v="2d" onclick="setSetting('view','2d')">2D</button><button data-v="3d" onclick="setSetting('view','3d')">3D</button></div>
       <div class="mtag" style="top:10px;inset-inline-end:10px"><span data-t="predictIn"></span><b data-t="predictVal"></b></div>
       <div class="mtag" style="bottom:10px;inset-inline-start:10px"><span style="color:var(--warn)">●</span> <span data-t="trafficNow"></span></div>
@@ -409,7 +412,7 @@ input[type=range].vol{width:100%;accent-color:var(--accent);height:28px}
   </nav>
   <button class="go" id="goBtn" onclick="openGo()" aria-label="GO">GO</button>
 
-  <div id="overview"><div id="ovMap" class="rmapc"></div><svg id="ovSvg"></svg><div class="ovtop"><button class="ovback" onclick="history.back()" aria-label="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" class="bk"><path d="M9 6l6 6-6 6"/></svg></button><div class="ovchip" id="ovchip"></div></div></div>
+  <div id="overview"><div id="ovMap" class="rmapc"></div><button class="mapbtn" id="ovFit" style="top:calc(var(--sat) + 120px);inset-inline-end:12px;display:none" onclick="ovFit(true)" aria-label="show route">◎</button><svg id="ovSvg"></svg><div class="ovtop"><button class="ovback" onclick="history.back()" aria-label="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" class="bk"><path d="M9 6l6 6-6 6"/></svg></button><div class="ovchip" id="ovchip"></div></div></div>
   <!-- Sheets -->
   <div class="scrim" id="scrim" onclick="history.back()"></div>
   <div class="sheet" id="goSheet">
@@ -1378,15 +1381,20 @@ function needPos(){if(!REAL.pos&&!REAL.warnedLoc){REAL.warnedLoc=true;toast(t('l
 
 /* ---------- home map ---------- */
 function dotEl(){const d=document.createElement('div');d.className='medot';return d}
-function updateHomeDot(){if(!REAL.home)return;const ll=curPos();if(!REAL.homeDot)REAL.homeDot=new maplibregl.Marker({element:dotEl()}).setLngLat(ll).addTo(REAL.home);else REAL.homeDot.setLngLat(ll);REAL.home.easeTo({center:ll,duration:600})}
+function updateHomeDot(){if(!REAL.home)return;const ll=curPos();if(!REAL.homeDot)REAL.homeDot=new maplibregl.Marker({element:dotEl()}).setLngLat(ll).addTo(REAL.home);else REAL.homeDot.setLngLat(ll);if(!REAL.homeFree)REAL.home.easeTo({center:ll,duration:600})}
+function homeRecenter(){if(!REAL.home)return;REAL.homeFree=false;document.getElementById('homeLoc').style.display='none';buzz(10);REAL.home.easeTo({center:curPos(),zoom:14.6,duration:700})}
 function realHome(){
   const box=document.getElementById('homeInner');box.classList.remove('t3d');
   try{
-    if(!REAL.home){box.innerHTML='';REAL.home=mkMap(box,{interactive:false,zoom:14.6,pitch:cfg.view==='3d'?55:0},()=>{});updateHomeDot()}
+    if(!REAL.home){box.innerHTML='';REAL.home=mkMap(box,{interactive:true,dragRotate:false,pitchWithRotate:false,touchPitch:false,keyboard:false,zoom:14.6,pitch:cfg.view==='3d'?55:0},()=>{});
+      try{REAL.home.touchZoomRotate&&REAL.home.touchZoomRotate.disableRotation()}catch(e){}
+      REAL.home.on('dragstart',e=>{if(e&&e.originalEvent){REAL.homeFree=true;document.getElementById('homeLoc').style.display='grid'}});
+      REAL.home.on('zoomstart',e=>{if(e&&e.originalEvent)document.getElementById('homeLoc').style.display='grid'});
+      updateHomeDot()}
     else{restyle(REAL.home);REAL.home.easeTo({pitch:cfg.view==='3d'?55:0,duration:500});REAL.home.resize()}
   }catch(e){REAL.ok=false;REAL.failed=true;toast(t('mapFail'),4500);renderHomeMap()}
 }
-function dropRealMaps(){for(const k of['home','ov','dm']){try{REAL[k]&&REAL[k].remove()}catch(e){}REAL[k]=null}REAL.homeDot=null}
+function dropRealMaps(){REAL.homeFree=false;for(const k of['home','ov','dm']){try{REAL[k]&&REAL[k].remove()}catch(e){}REAL[k]=null}REAL.homeDot=null}
 
 /* ---------- search ---------- */
 let srchT=null,srchSeq=0;
@@ -1466,6 +1474,8 @@ function realOverview(){
   document.getElementById('ovSvg').style.display='none';const box=document.getElementById('ovMap');box.style.display='block';
   document.getElementById('ovchip').textContent=`${state.place.icon||'📍'} ${state.place.name}`;
   try{if(!REAL.ov){REAL.ov=mkMap(box,{zoom:12},ovDraw);
+      REAL.ov.on('dragstart',e=>{if(e&&e.originalEvent)document.getElementById('ovFit').style.display='grid'});REAL.ov.on('zoomstart',e=>{if(e&&e.originalEvent)document.getElementById('ovFit').style.display='grid'});
+      try{REAL.ov.dragRotate.disable();REAL.ov.touchZoomRotate.disableRotation()}catch(e){}
       REAL.ov.on('click',e=>{const f=REAL.ov.queryRenderedFeatures(e.point,{layers:['nx-alt-hit']});if(f.length)selectRoute(+f[0].properties.i)})}
     else{restyle(REAL.ov);ovDraw(REAL.ov)}
     setTimeout(()=>REAL.ov&&REAL.ov.resize(),60)}catch(e){}
@@ -1488,10 +1498,13 @@ function ovDraw(map){
     el.onclick=ev=>{ev.stopPropagation();selectRoute(i)};REAL.ovLabels.push(new maplibregl.Marker({element:el}).setLngLat(lineAt(r.L,r.L.len*(.35+.15*i))).addTo(map))});
   const o=new maplibregl.Marker({element:dotEl()}).setLngLat(curPos()).addTo(map);REAL.ovLabels.push(o);
   const de=document.createElement('div');de.className='mepin';REAL.ovLabels.push(new maplibregl.Marker({element:de,anchor:'bottom'}).setLngLat(state.place.ll).addTo(map));
+  ovFit(false);
+}
+function ovFit(anim){const map=REAL.ov;if(!map||!state.place)return;
   const all=[curPos(),state.place.ll,...REAL.routes.flatMap(r=>r.L.coords)];
   const b=all.reduce((a,c)=>[Math.min(a[0],c[0]),Math.min(a[1],c[1]),Math.max(a[2],c[0]),Math.max(a[3],c[1])],[180,90,-180,-90]);
-  try{map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:{top:90,bottom:30,left:40,right:40},duration:0,maxZoom:16})}catch(e){}
-}
+  try{map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:{top:90,bottom:30,left:40,right:40},duration:anim?700:0,maxZoom:16})}catch(e){}
+  document.getElementById('ovFit').style.display='none';if(anim)buzz(10)}
 
 /* ---------- turn instructions ---------- */
 const ORD={ar:['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن'],en:['first','second','third','fourth','fifth','sixth','seventh','eighth']};
