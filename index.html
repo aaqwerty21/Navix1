@@ -373,14 +373,6 @@ input[type=range].vol{width:100%;accent-color:var(--accent);height:28px}
     <div class="tag">Drive Smarter. Live Safer.</div>
   </section>
 
-  <!-- COMMUNITY -->
-  <section class="screen" id="s-community">
-    <div class="h1" data-t="navCommunity"></div>
-    <div class="muted" style="margin-top:4px" data-t="commSub"></div>
-    <div class="points"><div><div class="muted" style="font-size:12px" data-t="yourPoints"></div><b class="num" id="pts">1,240</b></div><div style="text-align:end"><span style="font-size:30px">🏅</span><div class="muted" style="font-size:12px" data-t="level"></div></div></div>
-    <div class="sec" data-t="nearby"></div>
-    <div id="reports"></div>
-  </section>
 
 
   <!-- PROFILE -->
@@ -406,9 +398,8 @@ input[type=range].vol{width:100%;accent-color:var(--accent);height:28px}
   <!-- Bottom bar -->
   <nav class="bar" id="bar">
     <button class="it on" data-tab="home"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8v10h-6v-6h-6v6H3z"/></svg><span data-t="navHome"></span></button>
-    <button class="it" data-tab="community"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4a3.5 3.5 0 010 7M18 14c2.5.5 4 2.5 4 6"/></svg><span data-t="navCommunity"></span></button>
     <div class="gap"></div>
-    <button class="it" data-tab="profile" style="flex:2"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg><span data-t="navProfile"></span></button>
+    <button class="it" data-tab="profile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg><span data-t="navProfile"></span></button>
   </nav>
   <button class="go" id="goBtn" onclick="openGo()" aria-label="GO">GO</button>
 
@@ -1172,7 +1163,7 @@ function voiceReport(){const SR=window.SpeechRecognition||window.webkitSpeechRec
     r.onstart=()=>{started=true};r.onresult=()=>{got=true;sendReport()};r.onerror=()=>{if(!got)fallback()};r.start();
     setTimeout(()=>{if(!started&&!got){try{r.abort()}catch(e){}fallback()}},2500)}catch(e){fallback()}}
 function openReport(){document.getElementById('scrim').style.zIndex=110;document.getElementById('reportSheet').style.zIndex=120;openLayer('reportSheet',true)}
-function sendReport(){history.back();points+=10;document.getElementById('pts').textContent=points.toLocaleString('en-US');setTimeout(()=>toast(t('reportSent')),200);buzz(20)}
+function sendReport(){history.back();points+=10;{const _p=document.getElementById('pts');if(_p)_p.textContent=points.toLocaleString('en-US')};setTimeout(()=>toast(t('reportSent')),200);buzz(20)}
 
 /* ================= AR ================= */
 function openAR(){Sound.unlock();Voice.unlock();
@@ -1253,10 +1244,10 @@ function arTick(){
 /* ================= Community ================= */
 const REPORTS=[{k:'rep1',i:'🚗',bg:'rgba(239,68,68,.14)',tr:'confirmed',c:'b-ok'},{k:'rep2',i:'🕳️',bg:'rgba(245,158,11,.15)',tr:'likely',c:'b-mid'},{k:'rep3',i:'🚧',bg:'rgba(47,123,255,.14)',tr:'confirmed',c:'b-ok'},{k:'rep4',i:'⚠️',bg:'rgba(148,160,184,.15)',tr:'unverified',c:'b-low'}];
 const voted={};let points=1240;
-function renderReports(){document.getElementById('reports').innerHTML=REPORTS.map(r=>`<div class="glass rep"><div class="ri" style="background:${r.bg}">${r.i}</div><div style="flex:1;min-width:0">
+function renderReports(){const _r=document.getElementById('reports');if(!_r)return;_r.innerHTML=REPORTS.map(r=>`<div class="glass rep"><div class="ri" style="background:${r.bg}">${r.i}</div><div style="flex:1;min-width:0">
   <div class="row between"><b>${t(r.k)}</b><span class="badge ${r.c}">${t(r.tr)}</span></div><div class="muted" style="font-size:12px;margin-top:4px">${t(r.k+'s')}</div>
   <div class="votes"><button class="${voted[r.k]==='y'?'done':''}" onclick="vote('${r.k}','y')">👍 ${t('still')}</button><button class="${voted[r.k]==='n'?'done':''}" onclick="vote('${r.k}','n')">✓ ${t('gone')}</button></div></div></div>`).join('')}
-function vote(k,v){if(!voted[k]){points+=10;document.getElementById('pts').textContent=points.toLocaleString('en-US');toast(t('thanks'));buzz(15)}voted[k]=v;renderReports()}
+function vote(k,v){if(!voted[k]){points+=10;{const _p=document.getElementById('pts');if(_p)_p.textContent=points.toLocaleString('en-US')};toast(t('thanks'));buzz(15)}voted[k]=v;renderReports()}
 
 /* ================= Vehicle ================= */
 
