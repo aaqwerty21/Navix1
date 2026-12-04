@@ -205,11 +205,6 @@ input{font:inherit;color:inherit}
 .votes{display:flex;gap:8px;margin-top:10px}
 .votes button{padding:7px 12px;border-radius:10px;background:var(--raised);font-size:12px}
 .votes button.done{background:rgba(34,197,94,.16);color:var(--safe)}
-.gauges{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.gauge{padding:14px;text-align:center;position:relative}
-.gauge svg{width:100px;height:100px}
-.gauge .v{position:absolute;top:50px;left:0;right:0;font-size:19px;font-weight:800}
-.tires{padding:16px;display:grid;grid-template-columns:1fr 64px 1fr;align-items:center;gap:8px;text-align:center}
 .car{width:60px;height:112px;border-radius:24px;border:2px solid var(--glass-b);margin:auto;background:var(--raised)}
 .avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));display:grid;place-items:center;color:#fff;font-size:26px;font-weight:800}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
@@ -384,20 +379,6 @@ input[type=range].vol{width:100%;accent-color:var(--accent);height:28px}
     <div id="reports"></div>
   </section>
 
-  <!-- VEHICLE -->
-  <section class="screen" id="s-vehicle">
-    <div class="h1" data-t="navVehicle"></div>
-    <div class="row muted" style="font-size:13px;margin-top:4px"><span style="color:var(--safe)">●</span><span data-t="obd"></span></div>
-    <div class="sec" data-t="health"></div>
-    <div class="gauges" id="gauges"></div>
-    <div class="sec" data-t="tires"></div>
-    <div class="glass tires">
-      <div><b class="num">32</b> <small class="muted">PSI</small><br><br><b class="num">32</b> <small class="muted">PSI</small></div>
-      <div class="car"></div>
-      <div><b class="num">31</b> <small class="muted">PSI</small><br><br><b class="num" style="color:var(--warn)">27</b> <small class="muted">PSI</small></div>
-    </div>
-    <div class="glass ins" style="margin-top:10px"><div class="ii" style="background:rgba(245,158,11,.14)">🔧</div><div><b data-t="maint"></b><div class="muted" style="font-size:13px" data-t="maintB"></div></div></div>
-  </section>
 
   <!-- PROFILE -->
   <section class="screen" id="s-profile">
@@ -424,8 +405,7 @@ input[type=range].vol{width:100%;accent-color:var(--accent);height:28px}
     <button class="it on" data-tab="home"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8v10h-6v-6h-6v6H3z"/></svg><span data-t="navHome"></span></button>
     <button class="it" data-tab="community"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4a3.5 3.5 0 010 7M18 14c2.5.5 4 2.5 4 6"/></svg><span data-t="navCommunity"></span></button>
     <div class="gap"></div>
-    <button class="it" data-tab="vehicle"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l2-6h10l2 6M3 12h18v5H3zM6 17v2M18 17v2"/></svg><span data-t="navVehicle"></span></button>
-    <button class="it" data-tab="profile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg><span data-t="navProfile"></span></button>
+    <button class="it" data-tab="profile" style="flex:2"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg><span data-t="navProfile"></span></button>
   </nav>
   <button class="go" id="goBtn" onclick="openGo()" aria-label="GO">GO</button>
 
@@ -560,13 +540,13 @@ drivePrefs:'تفضيلات القيادة',accountSec:'الحساب',pGeneral:'�
  showTraffic:'ألوان الزحمة',showPOI:'محطات الوقود والمواقف',showNames:'أسماء الشوارع',
  currentVoice:'الصوت الحالي',guidance:'الإرشادات الصوتية',gNormal:'عادي',gNormalS:'كل التعليمات والتنبيهات',gLess:'أقل كلام',gLessS:'التعليمات القريبة من المنعطف فقط',gAlerts:'التنبيهات فقط',gAlertsS:'بدون تعليمات المنعطفات',gOff:'إيقاف',gOffS:'نغمات فقط بدون كلام',volumeSec:'الصوت',guideVol:'حجم صوت التوجيه',speechRate:'سرعة الكلام',voiceCmds:'الأوامر الصوتية',inputLang:'لغة الإدخال الصوتي',arIQ:'عراقي',arSA:'فصحى',voiceReport:'التبليغ الصوتي',voiceReportS:'دوس أيقونة التبليغ وگول نوع البلاغ',sayReport:'🎤 گول نوع البلاغ',
  prefRouteH:'نوع المسار المفضل',prefFastS:'أقل وقت حسب الزحمة الحالية',prefShortS:'أقل مسافة وأقل وقود',prefSafeS:'طرق مضاءة وتقاطعات أقل',avoidH:'تجنب',unpaved:'تجنب الطرق الترابية',uturns:'تجنب الاستدارة (U-turn)',autoReroute:'إعادة التوجيه التلقائي',autoRerouteS:'تغيير المسار تلقائياً عند حادث أو زحمة',altRoutes:'عرض مسارات بديلة',altRoutesS:'إظهار 3 مسارات قبل بدء الرحلة',
- vTypeH:'نوع المركبة',vtPrivate:'سيارة خاصة',vtTaxi:'تاكسي',vtMoto:'دراجة نارية',vtEv:'سيارة كهربائية',vtEvS:'يعرض محطات الشحن بدل الوقود',fuelH:'الوقود',fuelTypeL:'نوع الوقود',fRegular:'بنزين عادي',fPremium:'بنزين محسّن',fDiesel:'كاز',obdInfo:'ربط OBD: ركّب قطعة OBD-II Bluetooth بمنفذ السيارة حتى يقرأ Navix حالة المحرك والوقود والأعطال. هذه الميزة بالمرحلة 3.',
+ vTypeH:'نوع المركبة',vtPrivate:'سيارة خاصة',vtTaxi:'تاكسي',vtMoto:'دراجة نارية',vtEv:'سيارة كهربائية',vtEvS:'يعرض محطات الشحن بدل الوقود',fuelH:'الوقود',fuelTypeL:'نوع الوقود',fRegular:'بنزين عادي',fPremium:'بنزين محسّن',fDiesel:'كاز',
  onRoad:'على الطريق',aCams:'كاميرات السرعة',aAcc:'الحوادث',aPot:'الحفر والمخاطر',aEms:'مركبات الطوارئ',aLights:'الإشارات الضوئية',aLightsS:'عدّاد الإشارة الحمراء',speedWarnH:'تحذير السرعة',swAt:'عند تجاوز الحد',swP5:'عند تجاوز الحد بـ 5',swP10:'عند تجاوز الحد بـ 10',swOff:'إيقاف',
  fatigueS:'تذكير بالاستراحة بعد ساعتين قيادة',crashDetect:'كشف الحوادث',crashDetectS:'يستخدم حساسات الموبايل لكشف الاصطدام القوي',emContacts:'جهات اتصال الطوارئ',
  pFastS:'يفضّل الطرق السريعة وأقل وقت',pSafeS:'يتجنب الطرق الخطرة والمظلمة',pComfortS:'طرق أهدأ ومنعطفات أقل',pEcoS:'أقل استهلاك وقود',
  permsH:'الصلاحيات',perm_loc:'الموقع',perm_mic:'المايكروفون',perm_cam:'الكاميرا',permWhy_loc:'للملاحة والتنبيهات القريبة',permWhy_mic:'للأوامر الصوتية فقط، عند الضغط على المايك',permWhy_cam:'لـ AR Drive وقراءة الإشارات فقط',permGranted:'مسموح',permDenied:'غير مسموح',permAsk:'يُطلب عند الاستخدام',shareData:'مشاركة بيانات الحركة',shareDataS:'مجهولة الهوية، تساعد السائقين بتوقع الزحمة',saveHistory:'حفظ سجل الرحلات',saveHistoryS:'لاقتراح وجهاتك المتكررة',clearHist:'مسح سجل الرحلات',histCleared:'تم مسح سجل الرحلات',
  nTrips:'تذكير بوقت الخروج',nTripsS:'متى تطلع حتى توصل بالوقت',nTraffic:'تنبيهات الزحمة',nTrafficS:'على طرقك المعتادة',nCommunity:'ردود المجتمع على بلاغاتك',nWeather:'تنبيهات الطقس الخطر',
- versionL:'الإصدار',terms:'شروط الاستخدام',policy:'سياسة الخصوصية',aCharge:'شحن',chargeSt:'أقرب محطة شحن',evBatt:'البطارية',mi:'ميل',ft:'قدم',on:'مفعّل',kmh:'كم/س',mph:'ميل/س',
+ versionL:'الإصدار',terms:'شروط الاستخدام',policy:'سياسة الخصوصية',aCharge:'شحن',chargeSt:'أقرب محطة شحن',mi:'ميل',ft:'قدم',on:'مفعّل',kmh:'كم/س',mph:'ميل/س',
 vNoneShort:'ما لگيت صوت عربي بالجهاز، راح أحاول بالصوت الافتراضي. شوف الإعدادات ← الصوت',vNoneDevice:'ما لگيت صوت عربي مثبّت بالجهاز',vAuto:'اختيار تلقائي (أفضل صوت عربي)',rSlow:'بطيء',rNormal:'عادي',rFast2:'سريع',
  vSilent:'ما طلع صوت؟',
  vHelp_android:'الأندرويد:\n1. افتح الإعدادات ← الإدارة العامة (أو النظام) ← اللغة ← تحويل النص إلى كلام\n2. اختار المحرك "Google" (Speech Services by Google)\n3. دوس الترس ⚙ ← تثبيت بيانات الصوت ← العربية ← نزّلها\n4. تأكد إن صوت الوسائط بالموبايل مو صفر، وارجع دوس "جرّب الصوت"',
@@ -588,7 +568,7 @@ layers:'طبقات الخريطة',showCams:'كاميرات السرعة',showLi
  commSub:'بلاغات حيّة من السائقين القريبين يتحقق منها Trust Graph',yourPoints:'نقاطك',level:'مستوى: موثوق',nearby:'بالقرب منك',
  rep1:'ازدحام شديد',rep1s:'جسر الجمهورية · منذ 4 د · 23 تأكيد',rep2:'حفرة في المسار الأيمن',rep2s:'شارع فلسطين · منذ 12 د · 6 تأكيدات',rep3:'أعمال صيانة',rep3s:'طريق المطار · منذ 40 د · مصدر رسمي',rep4:'سيارة متعطلة',rep4s:'شارع الربيعي · منذ 3 د · بلاغ واحد',
  likely:'محتمل',unverified:'غير مؤكد',still:'ما زال موجوداً',gone:'انتهى',thanks:'+10 نقاط',
- obd:'متصل عبر OBD · بيانات تجريبية',health:'صحة السيارة',fuel:'الوقود',batt:'البطارية',engine:'حرارة المحرك',range:'المدى',tires:'ضغط الإطارات',maint:'صيانة متوقعة',maintB:'الإطار الخلفي الأيمن منخفض · تغيير الزيت بعد ~800 كم',
+ fuel:'الوقود',
  driver:'سائق Navix',member:'عضو منذ 2026',trips:'رحلة',kmDriven:'كم',safetyShort:'الأمان',drivingStyle:'أسلوب القيادة',pFast:'سريع',pSafe:'آمن',pComfort:'مريح',pEco:'اقتصادي',
  settings:'الإعدادات',saved:'الأماكن المحفوظة',history:'سجل الرحلات',privacy:'الخصوصية والصلاحيات',soon:'قادمة في مرحلة لاحقة',styleSet:'أسلوب القيادة: ',
  mapView:'منظور الخريطة',top:'من الأعلى',tilted:'منظور مائل',theme:'الثيم',dark:'داكن',light:'فاتح',auto:'تلقائي',autoNote:'يتبدل مع الشروق والغروب · الآن: ',themeNote:'الواجهة والخريطة تتبع الثيم المختار',
@@ -618,13 +598,13 @@ drivePrefs:'Driving preferences',accountSec:'Account',pGeneral:'General',pMap:'M
  showTraffic:'Traffic colors',showPOI:'Fuel stations & parking',showNames:'Street names',
  currentVoice:'Current voice',guidance:'Voice guidance',gNormal:'Normal',gNormalS:'All instructions and alerts',gLess:'Less talkative',gLessS:'Only instructions close to the turn',gAlerts:'Alerts only',gAlertsS:'No turn instructions',gOff:'Off',gOffS:'Chimes only, no speech',volumeSec:'Volume',guideVol:'Guidance volume',speechRate:'Speech speed',voiceCmds:'Voice commands',inputLang:'Voice input language',arIQ:'Iraqi',arSA:'Standard',voiceReport:'Voice reporting',voiceReportS:'Tap the report icon and say the report type',sayReport:'🎤 Say the report type',
  prefRouteH:'Preferred route type',prefFastS:'Least time with current traffic',prefShortS:'Least distance and fuel',prefSafeS:'Well-lit roads, fewer intersections',avoidH:'Avoid',unpaved:'Avoid unpaved roads',uturns:'Avoid U-turns',autoReroute:'Automatic rerouting',autoRerouteS:'Change route automatically for accidents or traffic',altRoutes:'Show alternative routes',altRoutesS:'Show 3 routes before starting a trip',
- vTypeH:'Vehicle type',vtPrivate:'Private car',vtTaxi:'Taxi',vtMoto:'Motorcycle',vtEv:'Electric car',vtEvS:'Shows charging stations instead of fuel',fuelH:'Fuel',fuelTypeL:'Fuel type',fRegular:'Regular',fPremium:'Premium',fDiesel:'Diesel',obdInfo:'OBD: plug an OBD-II Bluetooth adapter into the car so Navix can read engine, fuel and fault data. Coming in Phase 3.',
+ vTypeH:'Vehicle type',vtPrivate:'Private car',vtTaxi:'Taxi',vtMoto:'Motorcycle',vtEv:'Electric car',vtEvS:'Shows charging stations instead of fuel',fuelH:'Fuel',fuelTypeL:'Fuel type',fRegular:'Regular',fPremium:'Premium',fDiesel:'Diesel',
  onRoad:'On the road',aCams:'Speed cameras',aAcc:'Accidents',aPot:'Potholes & hazards',aEms:'Emergency vehicles',aLights:'Traffic lights',aLightsS:'Red light countdown',speedWarnH:'Speed warning',swAt:'When over the limit',swP5:'When 5 over the limit',swP10:'When 10 over the limit',swOff:'Off',
  fatigueS:'Reminds you to rest after two hours of driving',crashDetect:'Crash detection',crashDetectS:'Uses phone sensors to detect a strong impact',emContacts:'Emergency contacts',
  pFastS:'Prefers highways and least time',pSafeS:'Avoids risky and dark roads',pComfortS:'Calmer roads, fewer turns',pEcoS:'Lowest fuel use',
  permsH:'Permissions',perm_loc:'Location',perm_mic:'Microphone',perm_cam:'Camera',permWhy_loc:'For navigation and nearby alerts',permWhy_mic:'For voice commands only, when you tap the mic',permWhy_cam:'For AR Drive and sign reading only',permGranted:'Allowed',permDenied:'Not allowed',permAsk:'Asked when needed',shareData:'Share traffic data',shareDataS:'Anonymous; helps drivers predict traffic',saveHistory:'Save trip history',saveHistoryS:'To suggest your frequent destinations',clearHist:'Clear trip history',histCleared:'Trip history cleared',
  nTrips:'Time to leave reminders',nTripsS:'When to leave to arrive on time',nTraffic:'Traffic alerts',nTrafficS:'On your usual routes',nCommunity:'Community replies to your reports',nWeather:'Severe weather alerts',
- versionL:'Version',terms:'Terms of use',policy:'Privacy policy',aCharge:'Charge',chargeSt:'Nearest charging station',evBatt:'Battery',mi:'mi',ft:'ft',on:'On',kmh:'km/h',mph:'mph',
+ versionL:'Version',terms:'Terms of use',policy:'Privacy policy',aCharge:'Charge',chargeSt:'Nearest charging station',mi:'mi',ft:'ft',on:'On',kmh:'km/h',mph:'mph',
 vNoneShort:'No English voice found, trying the default voice. See Settings → Sound',vNoneDevice:'No English voice installed on this device',vAuto:'Automatic (best voice)',rSlow:'Slow',rNormal:'Normal',rFast2:'Fast',
  vSilent:'No sound?',
  vHelp_android:'Android: Settings → General management → Language → Text-to-speech → Google → ⚙ → Install voice data. Make sure media volume is up.',
@@ -646,7 +626,7 @@ layers:'Map layers',showCams:'Speed cameras',showLights:'Traffic lights',showLim
  commSub:'Live reports from nearby drivers, verified by the Trust Graph',yourPoints:'Your points',level:'Level: Trusted',nearby:'Near you',
  rep1:'Heavy traffic',rep1s:'Al-Jumhuriya Bridge · 4 min ago · 23 confirmations',rep2:'Pothole in right lane',rep2s:'Palestine St · 12 min ago · 6 confirmations',rep3:'Road works',rep3s:'Airport Rd · 40 min ago · official source',rep4:'Broken-down car',rep4s:'Al-Rubaie St · 3 min ago · 1 report',
  likely:'Likely',unverified:'Unverified',still:'Still there',gone:'Gone',thanks:'+10 points',
- obd:'Connected via OBD · demo data',health:'Vehicle health',fuel:'Fuel',batt:'Battery',engine:'Engine temp',range:'Range',tires:'Tire pressure',maint:'Predicted maintenance',maintB:'Rear-right tire is low · Oil change in ~800 km',
+ fuel:'Fuel',
  driver:'Navix Driver',member:'Member since 2026',trips:'trips',kmDriven:'km',safetyShort:'safety',drivingStyle:'Driving style',pFast:'Fast',pSafe:'Safe',pComfort:'Comfort',pEco:'Eco',
  settings:'Settings',saved:'Saved places',history:'Trip history',privacy:'Privacy & permissions',soon:'Coming in a later phase',styleSet:'Driving style: ',
  mapView:'Map view',top:'Top-down',tilted:'Tilted',theme:'Theme',dark:'Dark',light:'Light',auto:'Auto',autoNote:'Follows sunrise and sunset · now: ',themeNote:'The app and the map follow the selected theme',
@@ -834,7 +814,7 @@ function applyAll(){
   document.getElementById('carSpot').textContent=cfg.car?fmt(t('carSaved'),cfg.car):t('myCarB');
   document.querySelectorAll('.bk').forEach(b=>b.innerHTML=cfg.lang==='ar'?'<path d="M9 6l6 6-6 6"/>':'<path d="M15 6l-6 6 6 6"/>');
   {const fw=document.getElementById('fileWarn');if(fw){fw.textContent=t('fileWarn');fw.style.display=isFileProto()&&cfg.mapSource==='real'?'block':'none'}}
-  renderHomeMap();renderPreview();renderSettings();renderReports();renderGauges();renderProfileSeg();renderChips();renderResults();renderReportGrid();renderVoiceStatus();
+  renderHomeMap();renderPreview();renderSettings();renderReports();renderProfileSeg();renderChips();renderResults();renderReportGrid();renderVoiceStatus();
   if(document.getElementById('routeSheet').classList.contains('on')){renderRouteSheet();renderOverview()}
   if(drv&&!drv.done&&!(RD&&!RD.done)&&document.getElementById('drive').classList.contains('on'))buildDriveWorld();
   if(RM()){restyle(REAL.ov);restyle(REAL.dm)}else if(!REAL.ok&&REAL.home){dropRealMaps()}
@@ -887,8 +867,7 @@ const SP={
   {it:[{tg:'autoReroute',s:'autoRerouteS'},{tg:'altRoutes',s:'altRoutesS'}]}]},
  vehicle:{t:'pVehicle',g:[
   {h:'vTypeH',it:[{radio:'vType',o:[['private','vtPrivate'],['taxi','vtTaxi'],['moto','vtMoto'],['ev','vtEv','vtEvS']]}]},
-  {h:'fuelH',it:[{seg:'fuelType',l:'fuelTypeL',o:[['regular','fRegular'],['premium','fPremium'],['diesel','fDiesel']]}]},
-  {it:[{info:'obdInfo'}]}]},
+  {h:'fuelH',it:[{seg:'fuelType',l:'fuelTypeL',o:[['regular','fRegular'],['premium','fPremium'],['diesel','fDiesel']]}]}]},
  alerts:{t:'pAlerts',g:[
   {h:'onRoad',it:[{tg:'aCams'},{tg:'aAcc'},{tg:'aPot'},{tg:'aEms'},{tg:'aLights',s:'aLightsS'}]},
   {h:'speedWarnH',it:[{radio:'speedWarn',o:[['0','swAt'],['5','swP5'],['10','swP10'],['off','swOff']]}]}]},
@@ -1277,8 +1256,6 @@ function renderReports(){document.getElementById('reports').innerHTML=REPORTS.ma
 function vote(k,v){if(!voted[k]){points+=10;document.getElementById('pts').textContent=points.toLocaleString('en-US');toast(t('thanks'));buzz(15)}voted[k]=v;renderReports()}
 
 /* ================= Vehicle ================= */
-function gauge(val,col,lab,txt){const c=2*Math.PI*40;return`<div class="glass gauge"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" stroke="var(--raised)" stroke-width="9" fill="none"/><circle cx="50" cy="50" r="40" stroke="${col}" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-val)}" transform="rotate(-90 50 50)"/></svg><div class="v num">${txt}</div><div class="muted" style="font-size:13px">${lab}</div></div>`}
-function renderGauges(){document.getElementById('gauges').innerHTML=gauge(.64,'#00B8D4',cfg.vType==='ev'?t('evBatt'):t('fuel'),'64%')+gauge(.9,'#22C55E',t('batt'),'12.6V')+gauge(.45,'#F59E0B',t('engine'),'88°C')+gauge(.55,'#8B5CF6',t('range'),`${MI()?255:410} ${unitK()}`)}
 
 /* ================= Profile ================= */
 function renderProfileSeg(){seg('profileSeg',[{v:'pFast',icon:'⚡',label:t('pFast')},{v:'pSafe',icon:'🛡️',label:t('pSafe')},{v:'pComfort',icon:'🛋️',label:t('pComfort')},{v:'pEco',icon:'🌿',label:t('pEco')}],cfg.profile,v=>{setSetting('profile',v);toast(t('styleSet')+t(v))})}
