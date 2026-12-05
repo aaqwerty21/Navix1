@@ -139,3 +139,50 @@ Future<List<Place>> nearby(String osmTag, LatLng near) async {
   out.sort((a, b) => hav(near, a.ll).compareTo(hav(near, b.ll)));
   return out;
 }
+
+class RoadPoi {
+  final String kind; // cam | light
+  final LatLng ll;
+  final double along;
+  final int? limit;
+  RoadPoi(this.kind, this.ll, this.along, this.limit);
+}
+
+/// Speed cameras and traffic lights along a route (from OpenStreetMap).
+Future<List<RoadPoi>> routePois(RouteInfo r) async {
+  double s = 90, w = 180, n = -90, e = -180;
+  for (final p in r.line.pts) {
+    if (p.latitude < s) s = p.latitude;
+    if (p.latitude > n) n = p.latitude;
+    if (p.longitude < w) w = p.longitude;
+    if (p.longitude > e) e = p.longitude;
+  }
+  final q = '[out:json][timeout:20];node($s,$w,$n,$e)[highway~"^(speed_camera|traffic_signals)\$"];out 400;';
+  final res = await http.post(Uri.parse('https://overpass-api.de/api/interpreter'), body: {'data': q}, headers: ua).timeout(const Duration(seconds: 25));
+  final j = jsonDecode(utf8.decode(res.bodyBytes));
+  final out = <RoadPoi>[];
+  for (final el in (j['elements'] as List? ?? [])) {
+    final ll = LatLng((el['lat'] as num).toDouble(), (el['lon'] as num).toDouble());
+    final pr = r.line.project(ll);
+    if (pr.$2 > 25) continue;
+    final t = el['tags'] ?? {};
+    out.add(RoadPoi(t['highway'] == 'speed_camera' ? 'cam' : 'light', ll, pr.$1, int.tryParse('${t['maxspeed'] ?? ''}'.replaceAll(RegExp(r'[^0-9]'), ''))));
+  }
+  out.sort((a, b) => a.along.compareTo(b.along));
+  return out;
+}
+
+/// Speed limit of the road near a point, from OpenStreetMap (km/h), or null.
+Future<int?> speedLimitAt(LatLng p) async {
+  final q = '[out:json][timeout:10];way(around:25,${p.latitude},${p.longitude})[highway][maxspeed];out tags 3;';
+  final res = await http.post(Uri.parse('https://overpass-api.de/api/interpreter'), body: {'data': q}, headers: ua).timeout(const Duration(seconds: 12));
+  final j = jsonDecode(utf8.decode(res.bodyBytes));
+  for (final el in (j['elements'] as List? ?? [])) {
+    final v = int.tryParse('${el['tags']?['maxspeed'] ?? ''}'.replaceAll(RegExp(r'[^0-9]'), ''));
+    if (v != null) return v;
+  }
+  return null;
+}
+
+/// Typical limit by road type when the map has none.
+int defaultLimit(String roadName) => 50;

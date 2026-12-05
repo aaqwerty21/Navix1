@@ -14,6 +14,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'api.dart';
 import 'geo.dart';
+import 'style.dart';
 import 'voice.dart';
 
 // ---------------- look (same colours as the web Navix) ----------------
@@ -35,7 +36,7 @@ class Pal {
 }
 
 const kBaghdad = LatLng(33.3152, 44.3661);
-const kVersion = '3.2';
+const kVersion = '3.3';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -57,15 +58,20 @@ class NavixApp extends StatelessWidget {
       );
 }
 
-enum Mode { browse, preview, drive }
+enum Mode { browse, explore, preview, drive }
 
 /// Live numbers for the driving screen; the map itself is never rebuilt for these.
 class DriveHud {
   final double toTurn, remM, remS, speed;
   final NavStep? step, next;
   final bool following, rerouting;
-  const DriveHud({this.toTurn = 0, this.remM = 0, this.remS = 0, this.speed = 0, this.step, this.next, this.following = true, this.rerouting = false});
-  DriveHud copy({bool? following}) => DriveHud(toTurn: toTurn, remM: remM, remS: remS, speed: speed, step: step, next: next, following: following ?? this.following, rerouting: rerouting);
+  final int? limit;
+  final RoadPoi? cam;
+  final double camDist;
+  const DriveHud(
+      {this.toTurn = 0, this.remM = 0, this.remS = 0, this.speed = 0, this.step, this.next, this.following = true, this.rerouting = false, this.limit, this.cam, this.camDist = 0});
+  DriveHud copy({bool? following}) => DriveHud(
+      toTurn: toTurn, remM: remM, remS: remS, speed: speed, step: step, next: next, following: following ?? this.following, rerouting: rerouting, limit: limit, cam: cam, camDist: camDist);
 }
 
 class Shell extends StatefulWidget {
@@ -100,6 +106,16 @@ class ShellState extends State<Shell> {
   final said = <String>{};
   DateTime offSince = DateTime.fromMillisecondsSinceEpoch(0), lastReroute = DateTime.fromMillisecondsSinceEpoch(0);
   bool rerouting = false, following = true, showPuck = true, camBusy = false, carBusy = false;
+  String mapKind = 'dark';
+  bool threeD = false;
+  String? styleStr;
+  MapLibreMapController? homeMap;
+  List<RoadPoi> pois = [];
+  int? limit;
+  DateTime limitAt = DateTime.fromMillisecondsSinceEpoch(0), speedWarnAt = DateTime.fromMillisecondsSinceEpoch(0);
+  LatLng? limitLL;
+  final camSaid = <int>{};
+  LatLng? carSpot;
   Timer? simTimer;
   double lineAt = -99;
   final hud = ValueNotifier(const DriveHud());
@@ -116,8 +132,13 @@ class ShellState extends State<Shell> {
       if (!mounted) return;
       setState(() {
         dark = p.getBool('dark') ?? true;
+        mapKind = p.getString('mapKind') ?? (dark ? 'dark' : 'light');
+        threeD = p.getBool('threeD') ?? false;
         speaker.enabled = p.getBool('voice') ?? true;
+        final cs = p.getStringList('carSpot');
+        if (cs != null && cs.length == 2) carSpot = LatLng(double.parse(cs[0]), double.parse(cs[1]));
       });
+      _loadStyle();
     });
     _initLocation();
   }
@@ -138,12 +159,51 @@ class ShellState extends State<Shell> {
     }
   }
 
+  Future<void> _loadStyle() async {
+    final s = await MapStyles.build(mapKind, threeD: threeD);
+    if (!mounted) return;
+    setState(() {
+      styleStr = s;
+      styleReady = false;
+    });
+  }
+
+  void setMapKind(String k) {
+    setState(() {
+      mapKind = k;
+      dark = k != 'light';
+    });
+    prefs?.setString('mapKind', k);
+    prefs?.setBool('dark', dark);
+    _loadStyle();
+  }
+
+  void setThreeD(bool v) {
+    setState(() => threeD = v);
+    prefs?.setBool('threeD', v);
+    _loadStyle();
+  }
+
+  void saveCarSpot() {
+    final p = me;
+    if (p == null) {
+      _toast('ما بيه موقع بعد');
+      return;
+    }
+    setState(() => carSpot = p);
+    prefs?.setStringList('carSpot', [p.latitude.toString(), p.longitude.toString()]);
+    _toast('🚗 انحفظ مكان سيارتك');
+  }
+
   void _onPos(Position p) {
     final first = me == null;
     me = LatLng(p.latitude, p.longitude);
     mySpeed = p.speed >= 0 ? p.speed : 0;
     myCourse = p.heading >= 0 && p.speed > 2 ? p.heading : null;
-    if (first && mode == Mode.browse) map?.animateCamera(CameraUpdate.newLatLngZoom(me!, 15.5));
+    if (first) {
+      homeMap?.animateCamera(CameraUpdate.newLatLngZoom(me!, 14.8));
+      if (mode == Mode.explore) map?.animateCamera(CameraUpdate.newLatLngZoom(me!, 15.5));
+    }
     if (mode == Mode.drive && !sim) _drive(me!, mySpeed, myCourse);
   }
 
@@ -211,6 +271,45 @@ class ShellState extends State<Shell> {
     return bytes!.buffer.asUint8List();
   }
 
+  Map<String, dynamic> _pois() => {
+        'type': 'FeatureCollection',
+        'features': [
+          for (final p in (mode == Mode.drive ? pois : const <RoadPoi>[]))
+            {
+              'type': 'Feature',
+              'properties': {'icon': p.kind == 'cam' ? 'nx-cam' : 'nx-light'},
+              'geometry': {
+                'type': 'Point',
+                'coordinates': [p.ll.longitude, p.ll.latitude]
+              }
+            }
+        ]
+      };
+
+  Future<Uint8List> _poiIcon(String kind) async {
+    const s = 96.0;
+    final rec = ui.PictureRecorder();
+    final c = Canvas(rec);
+    final r = RRect.fromRectAndRadius(kind == 'cam' ? const Rect.fromLTWH(10, 22, 76, 54) : const Rect.fromLTWH(30, 4, 36, 88), const Radius.circular(14));
+    c.drawRRect(r, Paint()..color = const Color(0xFF111827));
+    c.drawRRect(
+        r,
+        Paint()
+          ..color = Colors.white
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 5);
+    if (kind == 'cam') {
+      c.drawCircle(const Offset(48, 49), 15, Paint()..color = const Color(0xFF60A5FA));
+      c.drawCircle(const Offset(73, 34), 5, Paint()..color = const Color(0xFFEF4444));
+    } else {
+      for (final (col, y) in [(const Color(0xFFEF4444), 22.0), (const Color(0xFFF59E0B), 48.0), (const Color(0xFF22C55E), 74.0)]) {
+        c.drawCircle(Offset(48, y), 10, Paint()..color = col);
+      }
+    }
+    final img = await rec.endRecording().toImage(s.toInt(), s.toInt());
+    return (await img.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
+  }
+
   Future<void> _onStyle() async {
     styleReady = true;
     final m = map;
@@ -222,6 +321,11 @@ class ShellState extends State<Shell> {
       await m.addGeoJsonSource('nx-route', _lines([]));
       await m.addLineLayer('nx-route', 'nx-route-casing', const LineLayerProperties(lineColor: '#0A2F66', lineWidth: 13.0, lineCap: 'round', lineJoin: 'round'));
       await m.addLineLayer('nx-route', 'nx-route-line', const LineLayerProperties(lineColor: '#2F9BFF', lineWidth: 8.5, lineCap: 'round', lineJoin: 'round'));
+      await m.addImage('nx-cam', await _poiIcon('cam'));
+      await m.addImage('nx-light', await _poiIcon('light'));
+      await m.addGeoJsonSource('nx-pois', _pois());
+      await m.addSymbolLayer('nx-pois', 'nx-pois-icons',
+          const SymbolLayerProperties(iconImage: ['get', 'icon'], iconSize: 0.55, iconAllowOverlap: true, iconIgnorePlacement: true));
       await m.addGeoJsonSource('nx-car', _point(null, 0));
       await m.addSymbolLayer(
           'nx-car',
@@ -232,6 +336,8 @@ class ShellState extends State<Shell> {
       debugPrint('layers $e');
     }
     await _drawRoutes();
+    if (mode == Mode.preview) await _fit();
+    if (mode == Mode.explore && me != null) await m.animateCamera(CameraUpdate.newLatLngZoom(me!, 15.5));
     debugPrint('NAVIX_NATIVE_READY');
   }
 
@@ -326,6 +432,15 @@ class ShellState extends State<Shell> {
     hud.value = const DriveHud();
     setState(() => mode = Mode.drive);
     WakelockPlus.enable();
+    pois = [];
+    camSaid.clear();
+    limit = null;
+    limitLL = null;
+    routePois(r).then((ps) {
+      if (route != r) return;
+      pois = ps;
+      map?.setGeoJsonSource('nx-pois', _pois());
+    }).catchError((_) {});
     await _drawRoutes();
     final first = r.steps.firstWhere((s) => s.type != 'depart', orElse: () => r.steps.last);
     speaker.say('لنبدأ. بعد ${distText(first.along)}، ${stepText(first)}', urgent: true);
@@ -399,12 +514,52 @@ class ShellState extends State<Shell> {
       lineAt = along;
       _drawRoutes();
     }
+    // speed cameras ahead
+    RoadPoi? cam;
+    var camDist = 0.0;
+    for (var i = 0; i < pois.length; i++) {
+      final c = pois[i];
+      if (c.kind != 'cam' || c.along < along - 5) continue;
+      if (c.along - along > 600) break;
+      cam = c;
+      camDist = c.along - along;
+      if (camDist < 450 && !camSaid.contains(i)) {
+        camSaid.add(i);
+        final lim = c.limit ?? limit;
+        speaker.say('انتبه، كاميرا سرعة بعد ${distText(camDist)}${lim != null ? '، الحد $lim' : ''}');
+      }
+      break;
+    }
+    // speed limit of the current road (checked now and then)
+    final t0 = DateTime.now();
+    if (t0.difference(limitAt).inSeconds > 20 && (limitLL == null || hav(limitLL!, p) > 150)) {
+      limitAt = t0;
+      limitLL = p;
+      speedLimitAt(p).then((v) {
+        if (v != null) limit = v;
+      }).catchError((_) {});
+    }
+    final kmh = spd * 3.6;
+    if (limit != null && kmh > limit! + 7 && t0.difference(speedWarnAt).inSeconds > 45) {
+      speedWarnAt = t0;
+      speaker.say('انتبه، تجاوزت السرعة المسموحة');
+    }
     final now = DateTime.now();
     if (now.difference(hudAt).inMilliseconds > 250) {
       hudAt = now;
       final remM = math.max(0.0, r.line.length - along);
       hud.value = DriveHud(
-          toTurn: math.max(0, toTurn), remM: remM, remS: r.meters > 0 ? r.seconds * remM / r.meters : 0, speed: spd, step: st, next: next, following: following, rerouting: rerouting);
+          toTurn: math.max(0, toTurn),
+          remM: remM,
+          remS: r.meters > 0 ? r.seconds * remM / r.meters : 0,
+          speed: spd,
+          step: st,
+          next: next,
+          following: following,
+          rerouting: rerouting,
+          limit: limit,
+          cam: cam,
+          camDist: camDist);
     }
   }
 
@@ -435,6 +590,8 @@ class ShellState extends State<Shell> {
     simTimer = null;
     WakelockPlus.disable();
     map?.setGeoJsonSource('nx-car', _point(null, 0));
+    pois = [];
+    map?.setGeoJsonSource('nx-pois', _pois());
     map?.updateMyLocationTrackingMode(MyLocationTrackingMode.none);
     setState(() {
       showPuck = true;
@@ -464,13 +621,8 @@ class ShellState extends State<Shell> {
     hud.value = hud.value.copy(following: false);
   }
 
-  void setDark(bool v) {
-    setState(() {
-      dark = v;
-      styleReady = false;
-    });
-    prefs?.setBool('dark', v);
-  }
+  void setDark(bool v) => setMapKind(v ? 'dark' : 'light');
+
 
   void setVoice(bool v) {
     setState(() => speaker.enabled = v);
@@ -501,9 +653,46 @@ class ShellState extends State<Shell> {
   }
 
   // ---------------- UI ----------------
+  Widget _map({required bool home, required EdgeInsets pad}) {
+    final style = styleStr ?? (mapKind == 'light' ? MapStyles.light : MapStyles.dark);
+    return MapLibreMap(
+      key: ValueKey('${home ? 'h' : 'f'}${style.hashCode}'),
+      styleString: style,
+      initialCameraPosition: CameraPosition(target: me ?? kBaghdad, zoom: home ? 14.8 : 15.5, tilt: threeD ? 50 : 0),
+      onMapCreated: (c) => home ? homeMap = c : map = c,
+      onStyleLoadedCallback: home ? () => debugPrint('NAVIX_NATIVE_READY') : _onStyle,
+      myLocationEnabled: home ? true : showPuck,
+      myLocationRenderMode: MyLocationRenderMode.gps,
+      compassEnabled: !home,
+      compassViewPosition: CompassViewPosition.topLeft,
+      compassViewMargins: math.Point(18, pad.top + 160),
+      attributionButtonPosition: AttributionButtonPosition.bottomLeft,
+      attributionButtonMargins: const math.Point(6, 6),
+      logoEnabled: false,
+      tiltGesturesEnabled: !home,
+      onCameraTrackingDismissed: home ? null : _stopFollowing,
+      onMapClick: home
+          ? null
+          : (pt, ll) {
+              if (mode == Mode.drive && sim) _stopFollowing();
+              if (mode != Mode.preview || routes.length < 2) return;
+              var best = sel, bd = double.infinity;
+              for (var i = 0; i < routes.length; i++) {
+                final d = routes[i].line.project(ll).$2;
+                if (d < bd) {
+                  bd = d;
+                  best = i;
+                }
+              }
+              if (bd < 150) select(best);
+            },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final pad = MediaQuery.of(context).padding;
+    final full = mode != Mode.browse;
     return PopScope(
       canPop: mode == Mode.browse && tab == 0,
       onPopInvokedWithResult: (didPop, _) {
@@ -512,6 +701,8 @@ class ShellState extends State<Shell> {
           stopDrive();
         } else if (mode == Mode.preview) {
           closePreview();
+        } else if (mode == Mode.explore) {
+          setState(() => mode = Mode.browse);
         } else if (tab != 0) {
           setState(() => tab = 0);
         }
@@ -519,39 +710,9 @@ class ShellState extends State<Shell> {
       child: Scaffold(
         backgroundColor: pal.bg,
         body: Stack(children: [
-          // the map is built once per theme; driving updates never rebuild it
-          RepaintBoundary(
-            child: MapLibreMap(
-              key: ValueKey(dark),
-              styleString: pal.style,
-              initialCameraPosition: CameraPosition(target: me ?? kBaghdad, zoom: 14.5),
-              onMapCreated: (c) => map = c,
-              onStyleLoadedCallback: _onStyle,
-              myLocationEnabled: showPuck,
-              myLocationRenderMode: MyLocationRenderMode.gps,
-              compassEnabled: true,
-              compassViewPosition: CompassViewPosition.topLeft,
-              compassViewMargins: math.Point(18, pad.top + 160),
-              attributionButtonPosition: AttributionButtonPosition.bottomLeft,
-              attributionButtonMargins: const math.Point(6, 6),
-              logoEnabled: false,
-              onCameraTrackingDismissed: _stopFollowing,
-              onMapClick: (pt, ll) {
-                if (mode == Mode.drive && sim) _stopFollowing();
-                if (mode != Mode.preview || routes.length < 2) return;
-                var best = sel, bd = double.infinity;
-                for (var i = 0; i < routes.length; i++) {
-                  final d = routes[i].line.project(ll).$2;
-                  if (d < bd) {
-                    bd = d;
-                    best = i;
-                  }
-                }
-                if (bd < 150) select(best);
-              },
-            ),
-          ),
-          if (mode == Mode.browse && tab == 0) ..._home(pad),
+          if (full) RepaintBoundary(child: _map(home: false, pad: pad)),
+          if (mode == Mode.browse && tab == 0) Positioned.fill(child: _homePage(pad)),
+          if (mode == Mode.explore) ..._explore(pad),
           if (mode == Mode.preview) ..._preview(pad),
           if (mode == Mode.drive) _driveUi(pad),
           if (mode == Mode.browse && tab == 1) Positioned.fill(child: ProfilePage(pal: pal, shell: this)),
@@ -580,70 +741,97 @@ class ShellState extends State<Shell> {
         child: InkWell(customBorder: const CircleBorder(), onTap: onTap, child: SizedBox(width: 50, height: 50, child: Icon(ic, color: pal.text, semanticLabel: label))),
       );
 
-  List<Widget> _home(EdgeInsets pad) {
+  Widget _homePage(EdgeInsets pad) {
     final h = DateTime.now().hour;
+    final w = MediaQuery.of(context).size.width;
     final actions = <(IconData, String, Color, VoidCallback)>[
       (Icons.navigation_outlined, 'ملاحة', Pal.blue, () => openSearch()),
+      (Icons.view_in_ar_outlined, 'AR Drive', Pal.purple, () => _toast('الواقع المعزز ينضاف للنسخة الأصلية بالمرحلة الجاية')),
       (Icons.local_gas_station_outlined, 'وقود', const Color(0xFFEA580C), () => openSearch(kind: 'amenity:fuel')),
       (Icons.local_parking, 'مواقف', Pal.green, () => openSearch(kind: 'amenity:parking')),
-      (Icons.support_agent, 'مساعدة', Pal.purple, () => setState(() => tab = 1)),
     ];
-    return [
-      Positioned(
-        top: pad.top + 10,
-        left: 14,
-        right: 14,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-          decoration: _glass(r: 24),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Row(children: [
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                _brand(30),
-                Text(h < 12 ? 'صباح الخير، جاهز للانطلاق؟' : 'مساء الخير، جاهز للانطلاق؟', style: TextStyle(color: pal.muted, fontSize: 14)),
-              ]),
-              const Spacer(),
-              _circleBtn(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined, () => setDark(!dark), label: 'theme'),
-            ]),
-            const SizedBox(height: 12),
-            InkWell(
-              onTap: openSearch,
-              borderRadius: BorderRadius.circular(18),
-              child: Container(
-                height: 54,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(color: pal.raised, borderRadius: BorderRadius.circular(18), border: Border.all(color: pal.glassB)),
-                child: Row(children: [
-                  Icon(Icons.search, color: pal.muted),
-                  const SizedBox(width: 10),
-                  Text('إلى أين؟', style: TextStyle(color: pal.muted, fontSize: 17)),
-                  const Spacer(),
-                  Container(width: 38, height: 38, decoration: BoxDecoration(color: Pal.blue.withValues(alpha: .18), shape: BoxShape.circle), child: const Icon(Icons.mic_none, color: Pal.blue, size: 20)),
-                ]),
-              ),
-            ),
+    Widget mapBtn(IconData ic, VoidCallback f, String label) => Material(
+          color: pal.surface,
+          shape: CircleBorder(side: BorderSide(color: pal.glassB)),
+          child: InkWell(customBorder: const CircleBorder(), onTap: f, child: SizedBox(width: 42, height: 42, child: Icon(ic, size: 20, color: pal.text, semanticLabel: label))),
+        );
+    return Container(
+      color: pal.bg,
+      child: ListView(padding: EdgeInsets.fromLTRB(16, pad.top + 14, 16, pad.bottom + 120), children: [
+        Row(children: [
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            _brand(34),
+            Text(h < 12 ? 'صباح الخير، جاهز للانطلاق؟' : 'مساء الخير، جاهز للانطلاق؟', style: TextStyle(color: pal.muted, fontSize: 15)),
           ]),
+          const Spacer(),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(color: pal.glass, borderRadius: BorderRadius.circular(16), border: Border.all(color: pal.glassB)),
+            child: Text('☀️ 24°', textDirection: TextDirection.ltr, style: TextStyle(color: pal.text, fontWeight: FontWeight.w700)),
+          ),
+        ]),
+        const SizedBox(height: 14),
+        InkWell(
+          onTap: openSearch,
+          borderRadius: BorderRadius.circular(20),
+          child: Container(
+            height: 56,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(color: pal.glass, borderRadius: BorderRadius.circular(20), border: Border.all(color: pal.glassB)),
+            child: Row(children: [
+              Icon(Icons.search, color: pal.muted),
+              const SizedBox(width: 10),
+              Text('إلى أين؟', style: TextStyle(color: pal.muted, fontSize: 17)),
+              const Spacer(),
+              Container(width: 40, height: 40, decoration: BoxDecoration(color: Pal.blue.withValues(alpha: .15), shape: BoxShape.circle), child: const Icon(Icons.mic_none, color: Pal.blue, size: 20)),
+            ]),
+          ),
         ),
-      ),
-      Positioned(left: 14, bottom: pad.bottom + 186, child: _circleBtn(Icons.my_location, recenter, label: 'my location')),
-      Positioned(
-        left: 10,
-        right: 10,
-        bottom: pad.bottom + 104,
-        child: Row(children: [
+        const SizedBox(height: 14),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: SizedBox(
+            height: w > 600 ? 460 : 260,
+            child: Stack(children: [
+              Positioned.fill(child: _map(home: true, pad: pad)),
+              Positioned(
+                top: 10,
+                right: 10,
+                child: Container(
+                  decoration: BoxDecoration(color: pal.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: pal.glassB)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    for (final (lbl, v) in [('2D', false), ('3D', true)])
+                      InkWell(
+                        onTap: () => setThreeD(v),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                          decoration: BoxDecoration(color: threeD == v ? pal.accent : Colors.transparent, borderRadius: BorderRadius.circular(10)),
+                          child: Text(lbl, style: TextStyle(fontWeight: FontWeight.w800, color: threeD == v ? const Color(0xFF04111A) : pal.text)),
+                        ),
+                      ),
+                  ]),
+                ),
+              ),
+              Positioned(top: 10, left: 10, child: mapBtn(Icons.open_in_full, () => setState(() => mode = Mode.explore), 'full map')),
+              Positioned(bottom: 10, left: 10, child: mapBtn(Icons.my_location, () => homeMap?.animateCamera(CameraUpdate.newLatLngZoom(me ?? kBaghdad, 15)), 'my location')),
+            ]),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Row(children: [
           for (final a in actions)
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: InkWell(
                   onTap: a.$4,
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(20),
                   child: Container(
-                    height: 66,
-                    decoration: _glass(r: 18),
+                    height: 84,
+                    decoration: BoxDecoration(color: pal.glass, borderRadius: BorderRadius.circular(20), border: Border.all(color: pal.glassB)),
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Icon(a.$1, color: a.$3, size: 24),
-                      const SizedBox(height: 4),
+                      Icon(a.$1, color: a.$3, size: 28),
+                      const SizedBox(height: 6),
                       Text(a.$2, style: TextStyle(color: pal.text, fontSize: 13, fontWeight: FontWeight.w700)),
                     ]),
                   ),
@@ -651,9 +839,63 @@ class ShellState extends State<Shell> {
               ),
             ),
         ]),
-      ),
-    ];
+        const SizedBox(height: 18),
+        Text('سيارتي', style: TextStyle(color: pal.text, fontSize: 17, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 8),
+        InkWell(
+          onTap: () {
+            final c = carSpot;
+            if (c != null) {
+              planTo(Place('سيارتي', '', c));
+            } else {
+              saveCarSpot();
+            }
+          },
+          onLongPress: saveCarSpot,
+          borderRadius: BorderRadius.circular(20),
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: pal.glass, borderRadius: BorderRadius.circular(20), border: Border.all(color: pal.glassB)),
+            child: Row(children: [
+              Container(width: 44, height: 44, decoration: BoxDecoration(color: Pal.purple.withValues(alpha: .15), borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.directions_car, color: Pal.purple)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(carSpot == null ? 'احفظ مكان سيارتك' : 'روح لسيارتك', style: TextStyle(color: pal.text, fontWeight: FontWeight.w700)),
+                  Text(carSpot == null ? 'اضغط حتى يتحفظ مكانك الحالي' : 'اضغط مطولاً حتى تحفظ مكان جديد', style: TextStyle(color: pal.muted, fontSize: 12)),
+                ]),
+              ),
+              Icon(Icons.chevron_left, color: pal.muted),
+            ]),
+          ),
+        ),
+      ]),
+    );
   }
+
+  List<Widget> _explore(EdgeInsets pad) => [
+        Positioned(top: pad.top + 12, right: 14, child: _circleBtn(Icons.close, () => setState(() => mode = Mode.browse), label: 'close')),
+        Positioned(bottom: pad.bottom + 100, left: 14, child: _circleBtn(Icons.my_location, recenter, label: 'my location')),
+        Positioned(
+          left: 14,
+          right: 14,
+          bottom: pad.bottom + 20,
+          child: InkWell(
+            onTap: openSearch,
+            borderRadius: BorderRadius.circular(30),
+            child: Container(
+              height: 60,
+              decoration: _glass(r: 30),
+              child: Row(children: [
+                const SizedBox(width: 18),
+                Icon(Icons.search, color: pal.accent),
+                const SizedBox(width: 10),
+                Text('إلى أين؟', style: TextStyle(color: pal.muted, fontSize: 17)),
+              ]),
+            ),
+          ),
+        ),
+      ];
 
   Widget _bottomBar(EdgeInsets pad) {
     Widget item(int i, IconData ic, String label) => Expanded(
@@ -832,6 +1074,34 @@ class ShellState extends State<Shell> {
                   ]),
                 ),
               if (h.rerouting) Positioned(top: pad.top + 140, left: 0, right: 0, child: const Center(child: Chip(label: Text('جارٍ حساب مسار جديد…')))),
+              if (h.cam != null && h.camDist < 450)
+                Positioned(
+                  top: pad.top + 150,
+                  left: 12,
+                  right: 12,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    decoration: BoxDecoration(color: const Color(0xF2F59E0B), borderRadius: BorderRadius.circular(16)),
+                    child: Row(children: [
+                      const Text('📷', style: TextStyle(fontSize: 22)),
+                      const SizedBox(width: 10),
+                      Expanded(
+                          child: Text('كاميرا سرعة بعد ${distText(h.camDist)}${(h.cam!.limit ?? h.limit) != null ? ' · الحد ${h.cam!.limit ?? h.limit}' : ''}',
+                              style: const TextStyle(color: Color(0xFF111111), fontWeight: FontWeight.w800, fontSize: 15))),
+                    ]),
+                  ),
+                ),
+              if (h.limit != null)
+                Positioned(
+                  left: 14,
+                  bottom: pad.bottom + 196,
+                  child: Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white, border: Border.all(color: h.speed * 3.6 > h.limit! + 5 ? const Color(0xFFFF0000) : const Color(0xFFDC2626), width: 7)),
+                    child: Center(child: Text('${h.limit}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Color(0xFF111111)))),
+                  ),
+                ),
               Positioned(
                 left: 14,
                 bottom: pad.bottom + 110,
@@ -1022,7 +1292,24 @@ class ProfilePage extends StatelessWidget {
           ]),
         ]),
         _group('الإعدادات', [
-          _row(Icons.dark_mode_outlined, const Color(0xFF6366F1), 'الثيم الداكن', null, () => shell.setDark(!pal.dark), trailing: Switch(value: pal.dark, onChanged: shell.setDark)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('نمط الخريطة', style: TextStyle(color: pal.text, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 10),
+              SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(value: 'dark', label: Text('داكن')),
+                  ButtonSegment(value: 'light', label: Text('فاتح')),
+                  ButtonSegment(value: 'satellite', label: Text('قمر صناعي')),
+                ],
+                selected: {shell.mapKind},
+                onSelectionChanged: (v) => shell.setMapKind(v.first),
+              ),
+            ]),
+          ),
+          _row(Icons.view_in_ar_outlined, const Color(0xFF14B8A6), 'بنايات مجسمة 3D', 'أجمل، بس أثقل على الأجهزة الضعيفة', () => shell.setThreeD(!shell.threeD),
+              trailing: Switch(value: shell.threeD, onChanged: shell.setThreeD)),
           _row(Icons.record_voice_over_outlined, const Color(0xFF0EA5E9), 'الإرشاد الصوتي', 'تعليمات المنعطفات بالعربي', () => shell.setVoice(!shell.speaker.enabled),
               trailing: Switch(value: shell.speaker.enabled, onChanged: shell.setVoice)),
         ]),
