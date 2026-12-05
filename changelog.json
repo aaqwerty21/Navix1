@@ -1,5 +1,23 @@
 [
   {
+    "version": "2.3",
+    "apk": 2,
+    "notes": {
+      "ar": [
+        "الخريطة صارت أسلس بحدود الثلث، خصوصاً على التابلت",
+        "خيار جديد بالإعدادات ← الخريطة ← الأداء: «سلسة» أسرع بمرتين على الأجهزة الثقيلة",
+        "حفظ الخريطة للاستخدام بدون نت صار بالخلفية وما يبطّئ التحرك",
+        "أيقونة المركبة أخف على الجهاز"
+      ],
+      "en": [
+        "The map is about a third smoother, especially on tablets",
+        "New Settings > Map > Performance: Smooth is about twice as fast on heavy devices",
+        "Saving map tiles for offline use now happens in the background",
+        "Lighter vehicle icon"
+      ]
+    }
+  },
+  {
     "version": "2.2",
     "apk": 2,
     "notes": {
