@@ -433,7 +433,6 @@ class _MapPageState extends State<MapPage> {
             attributionButtonPosition: AttributionButtonPosition.bottomLeft,
             attributionButtonMargins: const math.Point(8, 8),
             logoEnabled: false,
-            onCameraMoveStarted: () {},
             onCameraTrackingDismissed: () => setState(() => following = false),
             onMapClick: (pt, ll) {
               if (mode != Mode.preview || routes.length < 2) return;

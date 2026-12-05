@@ -22,10 +22,10 @@ double brg(LatLng a, LatLng b) {
 double angDiff(double a, double b) => ((b - a + 540) % 360) - 180;
 
 /// A polyline with cumulative distances, for projecting a position onto the route.
-class Line {
+class RouteLine {
   final List<LatLng> pts;
   final List<double> cum;
-  Line(this.pts) : cum = _cum(pts);
+  RouteLine(this.pts) : cum = _cum(pts);
   static List<double> _cum(List<LatLng> p) {
     final c = <double>[0];
     for (var i = 1; i < p.length; i++) {

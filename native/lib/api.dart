@@ -36,7 +36,7 @@ class Step {
 }
 
 class RouteInfo {
-  final Line line;
+  final RouteLine line;
   final double seconds, meters;
   final List<Step> steps;
   RouteInfo(this.line, this.seconds, this.meters, this.steps);
@@ -61,7 +61,7 @@ Future<List<RouteInfo>> fetchRoutes(LatLng a, LatLng b, {bool alts = true, doubl
 
 RouteInfo _parse(Map rt) {
   final coords = [for (final c in rt['geometry']['coordinates']) LatLng((c[1] as num).toDouble(), (c[0] as num).toDouble())];
-  final line = Line(coords);
+  final line = RouteLine(coords);
   final steps = <Step>[];
   var along = 0.0;
   for (final leg in rt['legs']) {

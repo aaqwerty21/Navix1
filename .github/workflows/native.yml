@@ -27,7 +27,7 @@ jobs:
           flutter --version
           flutter create --org io.github.aaqwerty21 --project-name navix_native --platforms android build_app
           cp native/pubspec.yaml build_app/pubspec.yaml
-          rm -rf build_app/lib build_app/test
+          rm -rf build_app/lib build_app/test build_app/analysis_options.yaml
           cp -r native/lib build_app/lib
           bash native/patch_android.sh build_app
       - name: Dependencies
