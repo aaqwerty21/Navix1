@@ -1,5 +1,27 @@
 [
   {
+    "version": "2.4",
+    "apk": 2,
+    "notes": {
+      "ar": [
+        "الواقع المعزز (AR) انبنى من جديد: المسار ينرسم كشريط على الشارع نفسه ويتبع المنعطفات",
+        "سهم كبير يطلع فوق مكان المنعطف بالضبط ويكبر كل ما تقرب",
+        "وانت تسوق يعتمد على اتجاه السيارة من الـ GPS بدل البوصلة اللي تتأثر بحديد السيارة",
+        "يشتغل والموبايل بالطول أو بالعرض على الطبلون",
+        "تكدر تسحب الشاشة حتى تطابق المسار ويه الشارع، وينحفظ",
+        "عداد السرعة، وأقرب 8 أماكن بس حتى ما تزدحم الشاشة"
+      ],
+      "en": [
+        "AR rebuilt: the route is drawn as a ribbon on the street itself and follows turns",
+        "A big arrow floats over the exact turn and grows as you get closer",
+        "While driving it uses the GPS course instead of the compass, which car metal disturbs",
+        "Works with the phone mounted upright or sideways",
+        "Drag the view to line the path up with the street; it is remembered",
+        "Speed readout, and only the 8 nearest places to keep the view clear"
+      ]
+    }
+  },
+  {
     "version": "2.3",
     "apk": 2,
     "notes": {

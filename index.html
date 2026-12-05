@@ -384,7 +384,12 @@ input[type=range].vol{width:100%;accent-color:var(--accent);height:28px}
 .fileWarn{display:none;margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45);font-size:13px;line-height:1.6}
 #arReal{position:absolute;inset:0;display:none;background:#000;overflow:hidden}
 #arVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#arOverlay{position:absolute;inset:0;perspective:700px;pointer-events:none;overflow:hidden}
+#arCanvas,#arTouch{position:absolute;inset:0;width:100%;height:100%}
+#arTouch{touch-action:none}
+.arturn{position:absolute;left:0;top:0;display:none;flex-direction:column;align-items:center;gap:2px;padding:8px 12px;border-radius:18px;background:rgba(0,150,200,.85);color:#fff;font-weight:900;font-size:18px;pointer-events:none;will-change:transform}
+.arspd{position:absolute;bottom:calc(var(--sab) + 84px);inset-inline-start:14px;width:62px;height:62px;border-radius:50%;background:rgba(7,11,22,.78);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3}
+.arspd b{font-size:22px;line-height:1}.arspd span{font-size:10px;opacity:.7}
+#arOverlay{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .archev{position:absolute;left:0;top:0;width:110px;height:110px;margin:-55px 0 0 -55px;will-change:transform;display:none;filter:drop-shadow(0 0 12px rgba(0,229,255,.9))}
 .arpoi{position:absolute;left:0;top:0;display:none;padding:6px 10px;border-radius:12px;background:rgba(7,11,22,.8);color:#fff;font-size:13px;white-space:nowrap;border:1px solid rgba(255,255,255,.22);will-change:transform}
 .arpoi b{font-weight:800}
@@ -580,7 +585,10 @@ input[type=range].vol{width:100%;accent-color:var(--accent);height:28px}
   <div class="layer" id="arView">
     <div id="arReal">
       <video id="arVideo" playsinline muted autoplay></video>
+      <canvas id="arCanvas"></canvas>
+      <div id="arTouch"></div>
       <div id="arOverlay"></div>
+      <div class="arspd"><b id="arSpd">0</b><span>km/h</span></div>
       <div class="arside" id="arL">‹</div><div class="arside" id="arR" style="inset-inline-end:10px">›</div>
       <div class="arhud2"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#00E5FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" id="arArrow"></svg><div style="flex:1;min-width:0"><div class="d"><span id="arDist"></span></div><div id="arText" style="font-size:14px;opacity:.9"></div></div></div>
       <div class="armsg" id="arMsg"></div>
@@ -624,7 +632,7 @@ ar:{permTitle:'Navix يحتاج موقعك',perm1:'لحساب المسار وا�
  threeRoutes:'3 مسارات',now:'الآن',min:'د',km:'كم',m:'م',
  rFast:'الأسرع',rEco:'الأقصر',rSafe:'الأكثر أماناً',noToll:'بدون رسوم',lights:'إشارات',fuelSave:'يوفر 0.4 لتر',lit:'طرق مضاءة',
  whyFast:'لماذا؟ أقل ازدحاماً الآن ويتجنب حادثاً مؤكداً',whyEco:'لماذا؟ مسافة أقصر واستهلاك وقود أقل، لكن يمر بوسط المدينة',whySafe:'لماذا؟ طرق مضاءة وتقاطعات أقل',
- start:'ابدأ الرحلة',arNoCam:'ما گدرت أفتح الكاميرا. اسمح لـ Navix باستخدام الكاميرا من إعدادات المتصفح (رمز القفل جنب الرابط)',arNoCompass:'البوصلة مو متوفرة بهذا الجهاز، الاتجاه راح يعتمد على حركتك',arCalib:'إذا الأسهم مو بمكانها، حرّك الموبايل بشكل رقم 8 حتى تتعاير البوصلة',arNoRoute:'اختار وجهة من زر GO حتى تشوف أسهم المسار على الشارع',arNoRouteT:'بدون مسار',arSafe:'ثبّت الموبايل على الطبلون',arCompass:'🧭 بوصلة',arGpsHead:'📍 اتجاه GPS',arNeedHttps:'AR الحقيقي يحتاج فتح Navix من رابط https وإنترنت',fileWarn:'⚠️ فتحت Navix كملف من التنزيلات، والمتصفح يمنع الملف من استخدام GPS ورسم الخريطة. افتحه من رابط https حتى يشتغل بشكل حقيقي.',mapNoDraw:'الخريطة ما اشتغلت هنا',mapNoDrawS:'المتصفح منع رسم الخريطة. افتح Navix من رابط https بدل الملف.',mapNoDrawNet:'تأكد من الإنترنت، أو افتح Navix من رابط https.',mapFail:'ما گدرت أحمّل الخريطة الحقيقية (تحتاج إنترنت)، تشتغل الخريطة التجريبية',locFail:'ما گدرت أحدد موقعك، استخدمت وسط بغداد كنقطة بداية',netFail:'مشكلة بالاتصال بالإنترنت، حاول مرة ثانية',noResults:'ما لگيت نتائج',searching:'جارٍ البحث...',noRoute:'ما گدرت ألگى مسار، تأكد من الإنترنت وحاول مرة ثانية',road:'الطريق',
+ start:'ابدأ الرحلة',arNoCam:'ما گدرت أفتح الكاميرا. اسمح لـ Navix باستخدام الكاميرا من إعدادات المتصفح (رمز القفل جنب الرابط)',arNoCompass:'البوصلة مو متوفرة بهذا الجهاز، الاتجاه راح يعتمد على حركتك',arCalib:'إذا الأسهم مو بمكانها، حرّك الموبايل بشكل رقم 8 حتى تتعاير البوصلة',arDragHint:'ثبّت الموبايل قدامك. إذا المسار مو فوك الشارع، اسحب الشاشة يمين ويسار أو فوك وجوه حتى يطابق. ضغطتين ترجعه.',arReset:'رجعت المعايرة',arNoRoute:'اختار وجهة من زر GO حتى تشوف أسهم المسار على الشارع',arNoRouteT:'بدون مسار',arSafe:'ثبّت الموبايل على الطبلون',arCompass:'🧭 بوصلة',arGpsHead:'📍 اتجاه GPS',arNeedHttps:'AR الحقيقي يحتاج فتح Navix من رابط https وإنترنت',fileWarn:'⚠️ فتحت Navix كملف من التنزيلات، والمتصفح يمنع الملف من استخدام GPS ورسم الخريطة. افتحه من رابط https حتى يشتغل بشكل حقيقي.',mapNoDraw:'الخريطة ما اشتغلت هنا',mapNoDrawS:'المتصفح منع رسم الخريطة. افتح Navix من رابط https بدل الملف.',mapNoDrawNet:'تأكد من الإنترنت، أو افتح Navix من رابط https.',mapFail:'ما گدرت أحمّل الخريطة الحقيقية (تحتاج إنترنت)، تشتغل الخريطة التجريبية',locFail:'ما گدرت أحدد موقعك، استخدمت وسط بغداد كنقطة بداية',netFail:'مشكلة بالاتصال بالإنترنت، حاول مرة ثانية',noResults:'ما لگيت نتائج',searching:'جارٍ البحث...',noRoute:'ما گدرت ألگى مسار، تأكد من الإنترنت وحاول مرة ثانية',road:'الطريق',
  ontoS:' إلى {s}',vDepart:'توجّه على {s}',vTurnR:'انعطف يميناً',vTurnL:'انعطف يساراً',vSlightR:'انحرف يميناً',vSlightL:'انحرف يساراً',vUturn:'استدر للخلف',vStraight:'استمر مباشرة',vContinue:'استمر على {s}',vRound:'في الدوار، خذ المخرج {n}',vForkR:'ابقَ على اليمين',vForkL:'ابقَ على اليسار',vRampR:'خذ المخرج على اليمين',vRampL:'خذ المخرج على اليسار',vMerge:'اندمج مع الطريق',vEndR:'في نهاية الطريق انعطف يميناً',vEndL:'في نهاية الطريق انعطف يساراً',
  simulate:'▶ محاكاة الرحلة على هذا المسار',routesN:'مسارات',turnsN:'منعطفات',via:'عبر {s}',whyFastR:'لماذا؟ أقل وقت حسب الطرق',whyShortR:'لماذا؟ أقصر مسافة وأقل وقود',whySafeR:'لماذا؟ منعطفات أقل وقيادة أهدأ',whyAltR:'مسار بديل',altR:'بديل',
  saveHome:'احفظه كبيت',saveWork:'احفظه كعمل',homeSaved:'تم حفظ البيت',workSaved:'تم حفظ العمل',setPlace:'ما حددت هذا المكان بعد. ابحث عنه، وبشاشة المسارات دوس "احفظه كبيت" أو "احفظه كعمل"',
@@ -682,7 +690,7 @@ en:{permTitle:'Navix needs your location',perm1:'To calculate routes and guide y
  threeRoutes:'3 routes',now:'Now',min:'min',km:'km',m:'m',
  rFast:'Fastest',rEco:'Shortest',rSafe:'Safest',noToll:'No tolls',lights:'lights',fuelSave:'Saves 0.4 L',lit:'Well-lit roads',
  whyFast:'Why? Less traffic now, avoids a confirmed accident',whyEco:'Why? Shorter and uses less fuel, but goes through downtown',whySafe:'Why? Well-lit roads, fewer intersections',
- start:'Start trip',arNoCam:'Could not open the camera. Allow camera access for Navix in the browser settings (lock icon next to the address)',arNoCompass:'No compass on this device; direction will follow your movement',arCalib:'If arrows look off, move the phone in a figure 8 to calibrate the compass',arNoRoute:'Pick a destination with GO to see route arrows on the street',arNoRouteT:'No route',arSafe:'Mount the phone on the dashboard',arCompass:'🧭 Compass',arGpsHead:'📍 GPS heading',arNeedHttps:'Real AR needs Navix opened from an https link with internet',fileWarn:'⚠️ Navix was opened as a downloaded file. The browser blocks GPS and map drawing for files. Open it from an https link to use it for real.',mapNoDraw:'The map could not start here',mapNoDrawS:'The browser blocked map drawing. Open Navix from an https link instead of the file.',mapNoDrawNet:'Check your internet, or open Navix from an https link.',mapFail:'Could not load the real map (needs internet), using the demo map',locFail:'Could not get your location, starting from central Baghdad',netFail:'Connection problem, please try again',noResults:'No results',searching:'Searching...',noRoute:'Could not find a route. Check your internet and try again',road:'the road',
+ start:'Start trip',arNoCam:'Could not open the camera. Allow camera access for Navix in the browser settings (lock icon next to the address)',arNoCompass:'No compass on this device; direction will follow your movement',arCalib:'If arrows look off, move the phone in a figure 8 to calibrate the compass',arDragHint:'Mount the phone facing forward. If the path is off the street, drag left/right or up/down to line it up. Double-tap resets.',arReset:'Alignment reset',arNoRoute:'Pick a destination with GO to see route arrows on the street',arNoRouteT:'No route',arSafe:'Mount the phone on the dashboard',arCompass:'🧭 Compass',arGpsHead:'📍 GPS heading',arNeedHttps:'Real AR needs Navix opened from an https link with internet',fileWarn:'⚠️ Navix was opened as a downloaded file. The browser blocks GPS and map drawing for files. Open it from an https link to use it for real.',mapNoDraw:'The map could not start here',mapNoDrawS:'The browser blocked map drawing. Open Navix from an https link instead of the file.',mapNoDrawNet:'Check your internet, or open Navix from an https link.',mapFail:'Could not load the real map (needs internet), using the demo map',locFail:'Could not get your location, starting from central Baghdad',netFail:'Connection problem, please try again',noResults:'No results',searching:'Searching...',noRoute:'Could not find a route. Check your internet and try again',road:'the road',
  ontoS:' onto {s}',vDepart:'Head along {s}',vTurnR:'Turn right',vTurnL:'Turn left',vSlightR:'Bear right',vSlightL:'Bear left',vUturn:'Make a U-turn',vStraight:'Continue straight',vContinue:'Continue on {s}',vRound:'At the roundabout, take the {n} exit',vForkR:'Keep right',vForkL:'Keep left',vRampR:'Take the exit on the right',vRampL:'Take the exit on the left',vMerge:'Merge',vEndR:'At the end of the road turn right',vEndL:'At the end of the road turn left',
  simulate:'▶ Simulate this route',routesN:'routes',turnsN:'turns',via:'via {s}',whyFastR:'Why? Least time on these roads',whyShortR:'Why? Shortest distance, less fuel',whySafeR:'Why? Fewer turns, calmer drive',whyAltR:'Alternative route',altR:'Alternative',
  saveHome:'Save as home',saveWork:'Save as work',homeSaved:'Home saved',workSaved:'Work saved',setPlace:'Not set yet. Search for it, then tap "Save as home" or "Save as work" on the routes screen',
@@ -735,7 +743,7 @@ layers:'Map layers',showCams:'Speed cameras',showLights:'Traffic lights',showLim
 const fmt=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]??'');
 
 /* ================= Settings ================= */
-const DEF={mapSource:'real',locAllowed:false,places:{},units:'km',clock:'24',keepAwake:true,privacyMode:false,nightSafeAuto:false,northUp:false,autoZoom:true,carIcon:'arrow',mapQuality:'auto',satSrc:'esri',mapboxKey:'',carColor:'#2F7BFF',carSize:'m',homeCar:true,showTraffic:true,showPOI:true,showNames:true,guide:'normal',vol:1,inputLang:'',voiceReport:true,prefRoute:'fast',unpaved:true,uturns:false,autoReroute:true,altRoutes:true,vType:'private',fuelType:'regular',aCams:true,aAcc:true,aPot:true,aEms:true,aLights:true,speedWarn:'0',crashDetect:false,shareData:true,saveHistory:true,nTrips:true,nTraffic:true,nCommunity:false,nWeather:true,voiceURI:'',rate:0,showCams:true,showLights:true,showLimits:true,theme:'dark',view:'2d',style:'standard',autoTilt:true,voice:true,chime:true,alertsVoice:true,tolls:false,highways:false,lang:'ar',sos:false,fatigue:true,profile:'pSafe',perm:false,car:null};
+const DEF={mapSource:'real',locAllowed:false,places:{},units:'km',clock:'24',keepAwake:true,privacyMode:false,nightSafeAuto:false,northUp:false,autoZoom:true,carIcon:'arrow',arYaw:0,arPitch:0,mapQuality:'auto',satSrc:'esri',mapboxKey:'',carColor:'#2F7BFF',carSize:'m',homeCar:true,showTraffic:true,showPOI:true,showNames:true,guide:'normal',vol:1,inputLang:'',voiceReport:true,prefRoute:'fast',unpaved:true,uturns:false,autoReroute:true,altRoutes:true,vType:'private',fuelType:'regular',aCams:true,aAcc:true,aPot:true,aEms:true,aLights:true,speedWarn:'0',crashDetect:false,shareData:true,saveHistory:true,nTrips:true,nTraffic:true,nCommunity:false,nWeather:true,voiceURI:'',rate:0,showCams:true,showLights:true,showLimits:true,theme:'dark',view:'2d',style:'standard',autoTilt:true,voice:true,chime:true,alertsVoice:true,tolls:false,highways:false,lang:'ar',sos:false,fatigue:true,profile:'pSafe',perm:false,car:null};
 let cfg={...DEF};
 try{const _c=JSON.parse(localStorage.getItem('navix.cfg')||'{}');if(_c&&typeof _c==='object')for(const k in _c){if(k in DEF&&DEF[k]!==null&&_c[k]!==null&&typeof DEF[k]!==typeof _c[k])delete _c[k]}cfg={...DEF,..._c};if(cfg.car===true)cfg.car=null;if(cfg.voice===false&&!localStorage.getItem('navix.mig1')){cfg.guide='off'}localStorage.setItem('navix.mig1','1')}catch(e){}
 function save(){try{localStorage.setItem('navix.cfg',JSON.stringify(cfg))}catch(e){}}
@@ -1282,31 +1290,123 @@ function openAR(){Sound.unlock();Voice.unlock();
   if(cfg.mapSource==='real')toast(t('arNeedHttps'),3500);
   document.getElementById('arReal').style.display='none';document.querySelector('#arView .ar').style.display='';document.getElementById('arView').style.zIndex='';
   openLayer('arView');Voice.say(t('arTurn'),{urgent:true})}
-const AR={on:false,stream:null,head:null,beta:90,raf:0,pois:[],poiAt:0,poiLL:null,chev:[],poiEls:[],msgT:0};
+/* ================= AR v2: camera geometry, route ribbon on the road ================= */
+const AR={on:false,stream:null,raf:0,pois:[],poiAt:0,poiLL:null,poiEls:[],msgT:0,
+  o:null,      // last device orientation {a,b,g,abs}
+  q:null,      // smoothed orientation (alpha/beta/gamma)
+  compass:null,learned:null,pos:null,yaw:0,lastT:0,drag:null,turnEl:null};
+const AR_H=1.25, AR_FOV=66;   // camera height above the road (m), camera field of view on the long side (deg)
 function arMsg(m,ms=6000){const e=document.getElementById('arMsg');e.textContent=m;e.style.display='block';clearTimeout(AR.msgT);AR.msgT=setTimeout(()=>e.style.display='none',ms)}
-function arOrient(e){let h=null;
-  if(e.webkitCompassHeading!=null&&!isNaN(e.webkitCompassHeading))h=e.webkitCompassHeading;
-  else if(e.absolute&&e.alpha!=null)h=(360-e.alpha)%360;
-  if(h!=null){const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;h=(h+so+360)%360;
-    AR.head=AR.head==null?h:(AR.head+angDiff(AR.head,h)*.25+360)%360}
-  if(e.beta!=null)AR.beta+=(e.beta-AR.beta)*.3}
+function arOrient(e){if(e.alpha==null&&e.beta==null)return;
+  const abs=e.absolute===true||e.type==='deviceorientationabsolute'||e.webkitCompassHeading!=null;
+  if(AR.gotAbs&&!abs)return;               // prefer the absolute (compass) stream when the device has one
+  if(abs)AR.gotAbs=true;
+  let a=e.alpha||0;if(e.webkitCompassHeading!=null&&!isNaN(e.webkitCompassHeading))a=(360-e.webkitCompassHeading)%360;
+  AR.o={a,b:e.beta||0,g:e.gamma||0,abs}}
+// device -> earth (East, North, Up) rotation, W3C DeviceOrientation convention
+function arMatrix(a,b,g){const r=Math.PI/180,cA=Math.cos(a*r),sA=Math.sin(a*r),cB=Math.cos(b*r),sB=Math.sin(b*r),cG=Math.cos(g*r),sG=Math.sin(g*r);
+  return[[cA*cG-sA*sB*sG,-cB*sA,cG*sA*sB+cA*sG],[cG*sA+cA*sB*sG,cA*cB,sA*sG-cA*cG*sB],[-cB*sG,sB,cB*cG]]}
+const col=(M,i)=>[M[0][i],M[1][i],M[2][i]];
+const vadd=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
+const vdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function rotZ(v,deg){const r=deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return[v[0]*c+v[1]*s,-v[0]*s+v[1]*c,v[2]]}  // clockwise seen from above
+const headOf=v=>(Math.atan2(v[0],v[1])*180/Math.PI+360)%360;
+function arSmooth(o){if(!AR.q){AR.q={...o};return AR.q}const k=.22,q=AR.q;
+  q.a=(q.a+angDiff(q.a,o.a)*k+360)%360;q.b+= (o.b-q.b)*k;q.g+=angDiff(q.g,o.g)*k;return q}
+// camera basis in earth frame: F forward (back camera), Rt screen right, Up screen up
+function arCamera(){const o=AR.o?arSmooth(AR.o):{a:0,b:90,g:0};const M=arMatrix(o.a,o.b,o.g);
+  const X=col(M,0),Y=col(M,1),Z=col(M,2);const th=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*Math.PI/180;
+  let F=[-Z[0],-Z[1],-Z[2]],Rt=vadd(X.map(x=>x*Math.cos(th)),Y,-Math.sin(th)),Up=vadd(X.map(x=>x*Math.sin(th)),Y,Math.cos(th));
+  return{F,Rt,Up,compass:o.abs?headOf(F):null}}
+function arFocal(W,H){const v=document.getElementById('arVideo');let vw=v.videoWidth,vh=v.videoHeight;
+  if(!vw||!vh){vw=W>H?4:3;vh=W>H?3:4}
+  const fLong=(Math.max(vw,vh)/2)/Math.tan(AR_FOV/2*Math.PI/180),sc=Math.max(W/vw,H/vh);return fLong*sc}
+function arYawSource(cam){
+  const P=REAL.pos,driving=RD&&!RD.done,spd=driving?(RD.v||0):(P&&P.speed)||0;
+  let course=null;if(driving&&spd>2)course=RD.head;else if(P&&P.heading!=null&&P.speed>2.5)course=P.heading;
+  if(course!=null&&cam.compass!=null){const d=angDiff(cam.compass,course);AR.learned=AR.learned==null?d:AR.learned+angDiff(AR.learned,d)*.05}
+  if(course!=null)return{yaw:course,src:'gps'};
+  if(cam.compass!=null)return{yaw:(cam.compass+(AR.learned||0)+360)%360,src:'compass'};
+  return{yaw:driving?RD.head:0,src:'gps'}}
+function arToLocal(ll,origin){return[(ll[0]-origin[0])*111320*Math.cos(origin[1]*Math.PI/180),(ll[1]-origin[1])*110540]}
+function arTick(now){
+  if(!AR.on)return;AR.raf=requestAnimationFrame(arTick);
+  const box=document.getElementById('arReal'),cv=document.getElementById('arCanvas'),W=box.clientWidth||390,H=box.clientHeight||844,dpr=Math.min(2,window.devicePixelRatio||1);
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const cam=arCamera(),ys=arYawSource(cam);let yaw=(ys.yaw+(cfg.arYaw||0)+360)%360;
+  // rotate the camera so it faces the chosen yaw (course while driving, compass when stopped)
+  const d=angDiff(headOf(cam.F),yaw);let F=rotZ(cam.F,d),Rt=rotZ(cam.Rt,d),Up=rotZ(cam.Up,d);
+  const f=arFocal(W,H),pOff=Math.tan((cfg.arPitch||0)*Math.PI/180)*f;
+  const driving=RD&&!RD.done,R=driving?RD.R:REAL.routes[state.route];
+  let pos=curPos();if(driving)pos=lineAt(R.L,RD.d);
+  const proj=(e,n,u)=>{const v=[e,n,u-AR_H],zc=vdot(v,F);if(zc<0.8)return null;return[W/2+f*vdot(v,Rt)/zc,H/2-f*vdot(v,Up)/zc+pOff,zc]};
+  document.getElementById('arSrc').textContent=ys.src==='compass'?t('arCompass'):t('arGpsHead');
+  // ---- route ribbon on the road ----
+  let sideHint=0;
+  if(R){const d0=driving?RD.d:project(R.L,pos).d;const pts=[];
+    for(let s=3;s<=160;s+=s<30?2:4){const dd=d0+s;if(dd>R.L.len)break;
+      const a=arToLocal(lineAt(R.L,dd),pos),b=arToLocal(lineAt(R.L,Math.min(R.L.len,dd+2)),pos);let tx=b[0]-a[0],ty=b[1]-a[1];const l=Math.hypot(tx,ty)||1;tx/=l;ty/=l;
+      pts.push({s,c:a,n:[ty,-tx]})}
+    const W2=1.7;let prev=null;
+    for(const p of pts){const L=proj(p.c[0]-p.n[0]*W2,p.c[1]-p.n[1]*W2,0),Rr=proj(p.c[0]+p.n[0]*W2,p.c[1]+p.n[1]*W2,0);
+      if(L&&Rr&&prev){const al=Math.max(.12,.55-p.s/400);g.fillStyle=`rgba(0,229,255,${al})`;g.beginPath();g.moveTo(prev[0][0],prev[0][1]);g.lineTo(prev[1][0],prev[1][1]);g.lineTo(Rr[0],Rr[1]);g.lineTo(L[0],L[1]);g.closePath();g.fill()}
+      prev=L&&Rr?[L,Rr]:null}
+    // moving chevrons along the ribbon
+    const phase=((now||0)/1000*6)%10;
+    for(let s=4+phase;s<120;s+=10){const dd=d0+s;if(dd>R.L.len)break;
+      const a=arToLocal(lineAt(R.L,dd),pos),b=arToLocal(lineAt(R.L,Math.min(R.L.len,dd+2)),pos);let tx=b[0]-a[0],ty=b[1]-a[1];const l=Math.hypot(tx,ty)||1;tx/=l;ty/=l;const nx=ty,ny=-tx;
+      const tip=proj(a[0]+tx*1.6,a[1]+ty*1.6,0.02),lw=proj(a[0]-nx*1.2-tx*.4,a[1]-ny*1.2-ty*.4,0.02),rw=proj(a[0]+nx*1.2-tx*.4,a[1]+ny*1.2-ty*.4,0.02),mid=proj(a[0]+tx*.5,a[1]+ty*.5,0.02);
+      if(tip&&lw&&rw&&mid){g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.moveTo(tip[0],tip[1]);g.lineTo(rw[0],rw[1]);g.lineTo(mid[0],mid[1]);g.lineTo(lw[0],lw[1]);g.closePath();g.fill()}}
+    // where is the road if it is not in view?
+    const near=arToLocal(lineAt(R.L,Math.min(R.L.len,d0+25)),pos),pn=proj(near[0],near[1],0);
+    if(!pn||pn[0]<0||pn[0]>W){const b=(Math.atan2(near[0],near[1])*180/Math.PI+360)%360;sideHint=angDiff(yaw,b)}
+    // next manoeuvre: HUD + floating arrow at the turn
+    let k=R.steps.findIndex(st=>st.along>d0+2&&st.maneuver.type!=='depart');if(k<0)k=R.steps.length-1;const st=R.steps[k],toTurn=Math.max(0,st.along-d0),dir=stepDir(st);
+    document.getElementById('arArrow').innerHTML=RARROWS[dir]||RARROWS.S;
+    document.getElementById('arDist').textContent=dDisp(Math.round(toTurn/10)*10);document.getElementById('arText').textContent=stepText(st);
+    const te=AR.turnEl;if(toTurn<220&&dir!=='S'){const tl=arToLocal(lineAt(R.L,st.along),pos),tp=proj(tl[0],tl[1],3.2);
+      if(tp&&tp[0]>-60&&tp[0]<W+60){const sc=Math.max(.45,Math.min(1.6,40/tp[2]));te.style.display='flex';te.style.transform=`translate(${tp[0].toFixed(1)}px,${tp[1].toFixed(1)}px) translate(-50%,-100%) scale(${sc.toFixed(2)})`;
+        te.querySelector('svg').innerHTML=RARROWS[dir]||RARROWS.S;te.querySelector('b').textContent=dDisp(Math.round(toTurn/10)*10)}else te.style.display='none'}else te.style.display='none';
+  }else{AR.turnEl.style.display='none';document.getElementById('arArrow').innerHTML=RARROWS.S;document.getElementById('arDist').textContent=t('arNoRouteT');document.getElementById('arText').textContent=t('arNoRoute')}
+  document.getElementById('arL').style.display=sideHint<-8?'block':'none';document.getElementById('arR').style.display=sideHint>8?'block':'none';
+  // ---- speed ----
+  const sp=driving?(RD.v*(RD.sim?SIMX:1)||0):((REAL.pos&&REAL.pos.speed)||0);document.getElementById('arSpd').textContent=Math.round(sp*3.6);
+  // ---- nearby places, nearest first, max 8 on screen ----
+  if(Date.now()-AR.poiAt>60000)arLoadPois();
+  const vis=[];AR.pois.forEach((p,i)=>{const v=arToLocal(p.ll,pos),dist=Math.hypot(v[0],v[1]);if(dist>900)return;const pp=proj(v[0],v[1],3+Math.min(12,dist/40));if(pp&&pp[0]>-40&&pp[0]<W+40&&pp[1]>40&&pp[1]<H-60)vis.push({i,p,pp,dist})});
+  vis.sort((a,b)=>a.dist-b.dist);const show=new Set(vis.slice(0,8).map(x=>x.i));
+  AR.poiEls.forEach((el,i)=>{if(!show.has(i)){el.style.display='none';return}const x=vis.find(z=>z.i===i),sc=Math.max(.7,Math.min(1.15,180/x.dist));
+    const html=`${x.p.ic} <b>${esc(x.p.nm)}</b> · ${dDisp(Math.round(x.dist/10)*10)}`;if(el._h!==html){el.innerHTML=html;el._h=html}
+    el.style.display='block';el.style.transform=`translate(${x.pp[0].toFixed(1)}px,${x.pp[1].toFixed(1)}px) translate(-50%,-100%) scale(${sc.toFixed(2)})`});
+}
+// drag on the camera view to line the arrows up with the street (saved)
+function arBindDrag(){const el=document.getElementById('arTouch');if(el._b)return;el._b=1;
+  el.addEventListener('pointerdown',e=>{AR.drag={x:e.clientX,y:e.clientY,yaw:cfg.arYaw||0,pitch:cfg.arPitch||0};el.setPointerCapture(e.pointerId)});
+  el.addEventListener('pointermove',e=>{if(!AR.drag)return;const W=el.clientWidth||390,f=arFocal(W,el.clientHeight||844);
+    cfg.arYaw=Math.max(-45,Math.min(45,AR.drag.yaw-(e.clientX-AR.drag.x)/f*180/Math.PI));cfg.arPitch=Math.max(-25,Math.min(25,AR.drag.pitch+(e.clientY-AR.drag.y)/f*180/Math.PI))});
+  el.addEventListener('pointerup',()=>{if(AR.drag){AR.drag=null;save()}});
+  el.addEventListener('dblclick',()=>{cfg.arYaw=0;cfg.arPitch=0;save();arMsg(t('arReset'),2500)})}
 async function openRealAR(){
   try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function')DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(e){}
   document.querySelector('#arView .ar').style.display='none';document.getElementById('arReal').style.display='block';document.getElementById('arView').style.zIndex=100;
-  openLayer('arView');AR.on=true;AR.head=null;AR.beta=90;
+  openLayer('arView');AR.on=true;AR.o=null;AR.q=null;AR.gotAbs=false;
   window.addEventListener('deviceorientationabsolute',arOrient);window.addEventListener('deviceorientation',arOrient);
-  const ov=document.getElementById('arOverlay');ov.innerHTML='';AR.chev=[0,1,2,3].map(()=>{const d=document.createElement('div');d.className='archev';d.innerHTML='<svg viewBox="0 0 100 100" width="110" height="110"><path d="M50 8 L92 62 L70 62 L50 36 L30 62 L8 62Z" fill="#00E5FF" opacity=".9"/></svg>';ov.appendChild(d);return d});AR.poiEls=[];
+  const ov=document.getElementById('arOverlay');ov.innerHTML='';AR.poiEls=[];AR.pois=[];AR.poiAt=0;AR.poiLL=null;
+  AR.turnEl=document.createElement('div');AR.turnEl.className='arturn';AR.turnEl.innerHTML='<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></svg><b></b>';ov.appendChild(AR.turnEl);
+  arBindDrag();
   if(!cfg.locAllowed){cfg.locAllowed=true;save()}startWatch();
   try{AR.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
     if(!AR.on){AR.stream.getTracks().forEach(x=>x.stop());return}
     const v=document.getElementById('arVideo');v.srcObject=AR.stream;v.play().catch(()=>{})}
   catch(e){arMsg(t('arNoCam'),9000)}
-  setTimeout(()=>{if(AR.on){if(AR.head==null)arMsg(t('arNoCompass'));else arMsg(t('arCalib'),5000)}},2500);
+  setTimeout(()=>{if(!AR.on)return;if(!AR.o)arMsg(t('arNoCompass'));else arMsg(t('arDragHint'),6500)},2500);
   const R=(RD&&!RD.done)?RD.R:REAL.routes[state.route];if(!R)arMsg(t('arNoRoute'),6000);
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>AR.wl=l).catch(()=>{})}catch(e){}
   arLoadPois();AR.raf=requestAnimationFrame(arTick);
 }
 function closeRealAR(){if(!AR.on)return;AR.on=false;cancelAnimationFrame(AR.raf);
-  try{AR.stream&&AR.stream.getTracks().forEach(x=>x.stop())}catch(e){}AR.stream=null;
+  try{AR.stream&&AR.stream.getTracks().forEach(x=>x.stop())}catch(e){}AR.stream=null;try{AR.wl&&AR.wl.release()}catch(e){}
   window.removeEventListener('deviceorientationabsolute',arOrient);window.removeEventListener('deviceorientation',arOrient);
   const v=document.getElementById('arVideo');v.srcObject=null;document.getElementById('arMsg').style.display='none'}
 async function arLoadPois(){
@@ -1323,35 +1423,6 @@ async function arLoadPois(){
     AR.poiEls=AR.pois.slice(0,40).map(p=>{const d=document.createElement('div');d.className='arpoi '+p.kind;ov.appendChild(d);return d});
   }catch(e){}
 }
-function arTick(){
-  if(!AR.on)return;AR.raf=requestAnimationFrame(arTick);
-  const box=document.getElementById('arReal'),W=box.clientWidth||390,H=box.clientHeight||844,pos=curPos();
-  let head=AR.head,src='compass';
-  if(head==null){src='gps';if(RD&&!RD.done)head=RD.head;else if(REAL.pos&&REAL.pos.heading!=null&&REAL.pos.speed>1.5)head=REAL.pos.heading;else head=0}
-  document.getElementById('arSrc').textContent=src==='compass'?t('arCompass'):t('arGpsHead');
-  const FOV=W>H?66:52,ppd=W/FOV;let hy=H/2-(90-AR.beta)*ppd;hy=Math.max(H*.15,Math.min(H*.8,hy));
-  const R=(RD&&!RD.done)?RD.R:REAL.routes[state.route];
-  // ---- route chevrons & HUD ----
-  if(R){const pr=(RD&&!RD.done)?{d:RD.d}:project(R.L,pos);
-    const d0=pr.d;let anyOff=0;
-    [6,13,24,42].forEach((ahead,i)=>{const el=AR.chev[i],q=lineAt(R.L,Math.min(R.L.len,d0+ahead)),dist=Math.max(4,hav(pos,q)),b=brg(pos,q),diff=angDiff(head,b);
-      if(Math.abs(diff)>FOV/2+4||d0+ahead>R.L.len+1){el.style.display='none';if(Math.abs(diff)>FOV/2+4&&i<2)anyOff=diff;return}
-      const below=Math.atan2(1.3,dist)*180/Math.PI*ppd,x=W/2+diff*ppd,y=hy+below,sc=Math.max(.45,Math.min(1.9,11/dist));
-      const segDiff=angDiff(head,brg(q,lineAt(R.L,Math.min(R.L.len,d0+ahead+8))));
-      el.style.display='block';el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sc.toFixed(3)}) rotateX(58deg) rotate(${Math.max(-85,Math.min(85,segDiff)).toFixed(1)}deg)`});
-    document.getElementById('arL').style.display=anyOff<0?'block':'none';document.getElementById('arR').style.display=anyOff>0?'block':'none';
-    let k=R.steps.findIndex(s=>s.along>d0+2&&s.maneuver.type!=='depart');if(k<0)k=R.steps.length-1;const st=R.steps[k];
-    document.getElementById('arArrow').innerHTML=RARROWS[stepDir(st)]||RARROWS.S;
-    document.getElementById('arDist').textContent=dDisp(Math.round(Math.max(0,st.along-d0)/10)*10);document.getElementById('arText').textContent=stepText(st);
-  }else{AR.chev.forEach(e=>e.style.display='none');document.getElementById('arArrow').innerHTML=RARROWS.S;document.getElementById('arDist').textContent=t('arNoRouteT');document.getElementById('arText').textContent=t('arNoRoute')}
-  // ---- nearby places ----
-  if(Date.now()-AR.poiAt>60000)arLoadPois();
-  AR.pois.slice(0,40).forEach((p,i)=>{const el=AR.poiEls[i];if(!el)return;const dist=hav(pos,p.ll),diff=angDiff(head,brg(pos,p.ll));
-    if(dist>900||Math.abs(diff)>FOV/2){el.style.display='none';return}
-    const x=W/2+diff*ppd,lift=18+Math.min(140,9000/Math.max(30,dist)),y=hy-lift+i%3*16,sc=Math.max(.75,Math.min(1.15,250/dist));
-    el.innerHTML=`${p.ic} <b>${esc(p.nm)}</b> · ${dDisp(Math.round(dist/10)*10)}`;el.style.display='block';el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%) scale(${sc.toFixed(2)})`});
-}
-
 /* ================= Community ================= */
 const REPORTS=[{k:'rep1',i:'🚗',bg:'rgba(239,68,68,.14)',tr:'confirmed',c:'b-ok'},{k:'rep2',i:'🕳️',bg:'rgba(245,158,11,.15)',tr:'likely',c:'b-mid'},{k:'rep3',i:'🚧',bg:'rgba(47,123,255,.14)',tr:'confirmed',c:'b-ok'},{k:'rep4',i:'⚠️',bg:'rgba(148,160,184,.15)',tr:'unverified',c:'b-low'}];
 const voted={};let points=1240;
@@ -1809,9 +1880,9 @@ function stopRealDrive(){if(!RD)return;document.getElementById('zoomFab').style.
 
 if('serviceWorker' in navigator&&window.isSecureContext&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 /* ================= Help & feedback (to the developer on Telegram) */
-const NX_VER='2.3'.startsWith('__')?'2.0':'2.3';
+const NX_VER='2.4'.startsWith('__')?'2.0':'2.4';
 const NX_APK=2;
-const NX_BUILD='20261205211315';
+const NX_BUILD='20261205212132';
 const DEV={name:'HUSSEIN ALI',tg:'G6_vip'};
 const HELP_KINDS=[['bug','🐞','helpBug','helpBugS'],['idea','💡','helpIdea','helpIdeaS'],['place','📍','helpPlace','helpPlaceS'],['dev','✈️','helpDev','helpDevS']];
 let helpKind='bug';
