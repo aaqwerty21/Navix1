@@ -2,7 +2,7 @@
 import asyncio, subprocess, time, sys
 from playwright.async_api import async_playwright
 
-PAGE = sys.argv[1] if len(sys.argv) > 1 else 'beta.html'
+PAGE = sys.argv[1] if len(sys.argv) > 1 else 'index.html'
 BAGHDAD = {'latitude': 33.3152, 'longitude': 44.3661}
 
 STATE = """(()=>{const m=REAL.home;return {ok:REAL.ok,nxc:!!REAL.nxc,nxcBad:!!REAL.nxcBad,

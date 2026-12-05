@@ -5,7 +5,7 @@ on:
     inputs:
       page:
         description: 'Page to test'
-        default: 'beta.html'
+        default: 'index.html'
 
 jobs:
   test:
@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install playwright && python -m playwright install --with-deps chromium
-      - run: python tests/offline_test.py "${{ github.event.inputs.page || 'beta.html' }}"
+      - run: python tests/offline_test.py "${{ github.event.inputs.page || 'index.html' }}"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
