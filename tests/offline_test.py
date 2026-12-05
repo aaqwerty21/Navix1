@@ -53,10 +53,18 @@ async def main():
             ok &= len(areas) == 1
             await pg.screenshot(path='shot-download.png')
 
-            print('SW', await pg.evaluate("navigator.serviceWorker.ready.then(r=>!!r.active&&!!navigator.serviceWorker.controller)"), flush=True)
+            for i in range(30):
+                c = await pg.evaluate("!!navigator.serviceWorker.controller")
+                if c: break
+                await pg.wait_for_timeout(500)
+            print('SW', c, await pg.evaluate("navigator.serviceWorker.getRegistrations().then(r=>r.map(x=>[x.scope,!!x.active,!!x.installing,!!x.waiting]))"), flush=True)
+            if not c:
+                await pg.reload(); await pg.wait_for_timeout(4000)
+                print('SW after reload', await pg.evaluate("!!navigator.serviceWorker.controller"), flush=True)
             await ctx.set_offline(True)
             await pg.reload()
             st = await wait_map(pg, 'OFFLINE', 45)
+            print('DIAG', await pg.evaluate("[location.href,(performance.getEntriesByType('navigation')[0]||{}).transferSize,!!navigator.serviceWorker.controller,!!window.caches,typeof maplibregl.addProtocol,navigator.onLine]"), flush=True)
             ok &= st['ok'] and st['loaded'] and st['feats'] > 0
             await pg.screenshot(path='shot-offline.png')
             print('ERRORS', errs[:25], flush=True)
