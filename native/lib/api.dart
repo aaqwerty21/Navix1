@@ -1,0 +1,124 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:maplibre_gl/maplibre_gl.dart';
+import 'geo.dart';
+
+const ua = {'User-Agent': 'NavixNative/3.0 (github.com/aaqwerty21/Navix1)'};
+
+class Place {
+  final String name, sub;
+  final LatLng ll;
+  Place(this.name, this.sub, this.ll);
+}
+
+Future<List<Place>> searchPlaces(String q, LatLng near) async {
+  final u = Uri.parse('https://photon.komoot.io/api/?q=${Uri.encodeComponent(q)}&lat=${near.latitude}&lon=${near.longitude}&limit=10&lang=default');
+  final r = await http.get(u, headers: ua).timeout(const Duration(seconds: 12));
+  final j = jsonDecode(utf8.decode(r.bodyBytes));
+  final out = <Place>[];
+  for (final f in (j['features'] as List? ?? [])) {
+    final p = f['properties'] ?? {}, c = f['geometry']?['coordinates'];
+    if (c == null) continue;
+    final name = (p['name'] ?? p['street'] ?? '').toString();
+    if (name.isEmpty) continue;
+    final sub = [p['street'], p['district'], p['city'] ?? p['county']].where((x) => x != null && x.toString().isNotEmpty && x != name).take(2).join('، ');
+    out.add(Place(name, sub, LatLng((c[1] as num).toDouble(), (c[0] as num).toDouble())));
+  }
+  return out;
+}
+
+class Step {
+  final String type, modifier, name;
+  final int? exit;
+  final double along, dist;
+  final LatLng at;
+  Step(this.type, this.modifier, this.name, this.exit, this.along, this.dist, this.at);
+}
+
+class RouteInfo {
+  final Line line;
+  final double seconds, meters;
+  final List<Step> steps;
+  RouteInfo(this.line, this.seconds, this.meters, this.steps);
+}
+
+Future<List<RouteInfo>> fetchRoutes(LatLng a, LatLng b, {bool alts = true, double? bearing}) async {
+  final path = '${a.longitude},${a.latitude};${b.longitude},${b.latitude}';
+  final q = 'overview=full&geometries=geojson&steps=true&alternatives=${alts ? 3 : 'false'}${bearing != null ? '&bearings=${bearing.round()},60;&radiuses=60;unlimited' : ''}';
+  Object? last;
+  for (final host in ['https://router.project-osrm.org/route/v1/driving', 'https://routing.openstreetmap.de/routed-car/route/v1/driving']) {
+    try {
+      final r = await http.get(Uri.parse('$host/$path?$q'), headers: ua).timeout(const Duration(seconds: 15));
+      final j = jsonDecode(utf8.decode(r.bodyBytes));
+      if (j['code'] != 'Ok') throw Exception(j['code']);
+      return [for (final rt in j['routes']) _parse(rt)];
+    } catch (e) {
+      last = e;
+    }
+  }
+  throw Exception('route: $last');
+}
+
+RouteInfo _parse(Map rt) {
+  final coords = [for (final c in rt['geometry']['coordinates']) LatLng((c[1] as num).toDouble(), (c[0] as num).toDouble())];
+  final line = Line(coords);
+  final steps = <Step>[];
+  var along = 0.0;
+  for (final leg in rt['legs']) {
+    for (final s in leg['steps']) {
+      final m = s['maneuver'];
+      final loc = m['location'];
+      final at = LatLng((loc[1] as num).toDouble(), (loc[0] as num).toDouble());
+      final proj = line.project(at, hint: along).$1;
+      steps.add(Step(m['type'] ?? '', m['modifier'] ?? '', (s['name'] ?? '').toString(), m['exit'], proj, (s['distance'] as num).toDouble(), at));
+      along = proj;
+    }
+  }
+  return RouteInfo(line, (rt['duration'] as num).toDouble(), (rt['distance'] as num).toDouble(), steps);
+}
+
+/// Arabic turn instruction.
+String stepText(Step s, {bool short = false}) {
+  final onto = s.name.isNotEmpty && !short ? ' إلى ${s.name}' : '';
+  switch (s.type) {
+    case 'arrive':
+      return 'وصلت إلى وجهتك';
+    case 'depart':
+      return 'انطلق${s.name.isNotEmpty ? ' على ${s.name}' : ''}';
+    case 'roundabout':
+    case 'rotary':
+      return 'بالدوّار خذ المخرج ${s.exit ?? 1}$onto';
+  }
+  switch (s.modifier) {
+    case 'right':
+      return 'انعطف يميناً$onto';
+    case 'left':
+      return 'انعطف يساراً$onto';
+    case 'slight right':
+      return 'ابقَ على اليمين$onto';
+    case 'slight left':
+      return 'ابقَ على اليسار$onto';
+    case 'sharp right':
+      return 'انعطف بحدة يميناً$onto';
+    case 'sharp left':
+      return 'انعطف بحدة يساراً$onto';
+    case 'uturn':
+      return 'استدر للخلف';
+    default:
+      return 'استمر$onto';
+  }
+}
+
+String stepIcon(Step s) {
+  if (s.type == 'arrive') return '🏁';
+  if (s.type == 'roundabout' || s.type == 'rotary') return '⟳';
+  if (s.modifier.contains('right')) return '↱';
+  if (s.modifier.contains('left')) return '↰';
+  if (s.modifier == 'uturn') return '↶';
+  return '↑';
+}
+
+String distText(double m) {
+  if (m >= 1000) return '${(m / 1000).toStringAsFixed(m >= 10000 ? 0 : 1)} كم';
+  return '${(m / 10).round() * 10} م';
+}

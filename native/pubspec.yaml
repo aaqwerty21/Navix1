@@ -1,0 +1,22 @@
+name: navix_native
+description: "Navix — Drive Smarter. Live Safer. (native)"
+publish_to: 'none'
+version: 3.0.0+1
+
+environment:
+  sdk: ">=3.7.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  maplibre_gl: ^0.27.1
+  geolocator: ^14.0.0
+  http: ^1.2.0
+  flutter_tts: ^4.2.0
+  shared_preferences: ^2.3.0
+  wakelock_plus: ^1.2.0
+
+flutter:
+  uses-material-design: true
