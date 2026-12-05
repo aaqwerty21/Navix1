@@ -4,10 +4,10 @@ from playwright.async_api import async_playwright
 
 URL = sys.argv[1] if len(sys.argv) > 1 else 'https://aaqwerty21.github.io/Navix1/'
 
-STATE = """(()=>{const s=document.getElementById('splash');const m=window.REAL&&REAL.home;
+STATE = """(()=>{const s=document.getElementById('splash');const R=(typeof REAL!=='undefined')?REAL:null,m=R&&R.home;
 return {ready:!!window.__nxReady,splash:s?getComputedStyle(s).display+'/'+s.className:'none',
 perm:!!(document.getElementById('perm')||{}).classList?.contains('on'),
-mapOk:!!(window.REAL&&REAL.ok),mapLoaded:!!(m&&m._nxOk),feats:m&&m.queryRenderedFeatures?m.queryRenderedFeatures().length:-1,
+mapOk:!!(R&&R.ok),nxc:!!(R&&R.nxc),failed:!!(R&&R.failed),mapLoaded:!!(m&&m._nxOk),feats:m&&m.queryRenderedFeatures?m.queryRenderedFeatures().length:-1,
 fs:document.documentElement.classList.contains('fs'),sw:!!navigator.serviceWorker.controller,errs:window.__nxErr||[],
 bodyText:document.body.innerText.slice(0,80)}})()"""
 
@@ -41,6 +41,14 @@ async def main():
                     await pg.click('#perm .btn-p', timeout=3000)
                 except Exception as e:
                     print('no perm button', str(e)[:80])
+        # slow 3G-like network, fresh visit and a repeat visit
+        cdp = await ctx.new_cdp_session(pg)
+        await cdp.send('Network.emulateNetworkConditions', {'offline': False, 'latency': 400, 'downloadThroughput': 50000, 'uploadThroughput': 20000})
+        t0 = time.time()
+        await pg.reload(wait_until='domcontentloaded', timeout=90000)
+        print(f'slow net repeat: dom {time.time()-t0:.1f}s', flush=True)
+        await pg.wait_for_timeout(15000)
+        print('slow net state', await pg.evaluate(STATE), flush=True)
         print('LOGS', logs[:40])
         await b.close()
 
