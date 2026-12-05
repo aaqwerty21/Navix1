@@ -1,8 +1,9 @@
 // Navix service worker
-// - App shell: network-first, so updates arrive at once and the app still opens offline.
+// - App shell: try the network for up to 3.5 s, otherwise open the saved copy at once
+//   (a slow or stuck connection must never leave the app on a blank screen).
 // - Map library (unpkg): served from cache, refreshed in the background.
 // - Map tiles are cached by the page itself (cache "nx-map-v1"), never deleted here.
-const SHELL = 'navix-shell-v2', LIB = 'nx-lib', KEEP = [SHELL, LIB, 'nx-map-v1'];
+const SHELL = 'navix-shell-v3', LIB = 'nx-lib', KEEP = [SHELL, LIB, 'nx-map-v1'];
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -12,9 +13,33 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(k => Promise.all(k.filter(x => !KEEP.includes(x)).map(x => caches.delete(x))))
+    .then(k => Promise.all(k.filter(x => !KEEP.includes(x) && !x.startsWith('navix-shell-')).map(x => caches.delete(x))))
     .then(() => self.clients.claim()));
 });
+
+const timeout = (ms) => new Promise(r => setTimeout(() => r(null), ms));
+
+async function shell(req) {
+  const cache = await caches.open(SHELL);
+  const net = fetch(req, { cache: 'no-cache' }).then(r => {
+    if (r && r.ok) cache.put(req, r.clone());
+    return r;
+  }).catch(() => null);
+  const cached = await (async () => {
+    for (const name of await caches.keys()) {
+      if (!name.startsWith('navix-shell-')) continue;
+      const hit = await (await caches.open(name)).match(req, { ignoreSearch: true });
+      if (hit) return hit;
+    }
+    return null;
+  })();
+  if (!cached) {
+    const r = await net;
+    return r || (await caches.match('./index.html')) || new Response('Offline', { status: 503 });
+  }
+  const fast = await Promise.race([net, timeout(3500)]);
+  return fast || cached;
+}
 
 self.addEventListener('fetch', e => {
   const req = e.request;
@@ -38,10 +63,5 @@ self.addEventListener('fetch', e => {
   }
 
   if (u.origin !== location.origin) return;
-
-  e.respondWith(
-    fetch(req, { cache: 'no-cache' })
-      .then(r => { if (r.ok) { const cp = r.clone(); caches.open(SHELL).then(c => c.put(req, cp)); } return r; })
-      .catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./index.html')))
-  );
+  e.respondWith(shell(req));
 });
