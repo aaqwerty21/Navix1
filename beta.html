@@ -1940,7 +1940,7 @@ const UPD={info:null,at:0};
 const notesOf=n=>(n&&(n[cfg.lang]||n.ar||n.en))||[];
 async function fetchVersion(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;return r.json()}
 async function checkUpdate(force){
-  if(isFileProto()||!navigator.onLine||NX_BUILD.startsWith('__'))return;
+  if(isFileProto()||!navigator.onLine||NX_BUILD.startsWith('__')||NX_BUILD==='beta')return;
   if(!force&&Date.now()-UPD.at<60000)return;UPD.at=Date.now();
   try{const j=await fetchVersion();UPD.info=j;
     const apkOld=window.NavixNative&&j.apk&&+(NavixNative.version&&NavixNative.version()||0)<+j.apk;
