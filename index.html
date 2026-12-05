@@ -11,6 +11,11 @@
 <title>Navix</title>
 <script>(function(){try{var q=location.search,touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0,app=matchMedia('(display-mode: standalone)').matches||document.referrer.indexOf('android-app://')===0;if(/[?&]frame=1/.test(q))return;if(touch||app||/[?&]full=1/.test(q))document.documentElement.classList.add('fs')}catch(e){}})()</script>
 <link rel="manifest" href="manifest.webmanifest">
+<script>(function(){if(!/[?&]reset=1/.test(location.search))return;document.write('<p style="font:18px sans-serif;color:#fff;background:#070B16;padding:40px;text-align:center">Navix: جاري الإصلاح…</p>');
+var done=function(){location.replace(location.pathname)};try{var c=localStorage.getItem('navix.cfg');if(c)localStorage.setItem('navix.cfg.bak',c);var o=JSON.parse(c||'{}');localStorage.setItem('navix.cfg',JSON.stringify({perm:!!o.perm,locAllowed:!!o.locAllowed,places:o.places||{}}))}catch(e){}
+var jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}))}catch(e){}
+try{if(window.caches)jobs.push(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!=='nx-map-v1'}).map(function(n){return caches.delete(n)}))}))}catch(e){}
+Promise.all(jobs).then(done,done);setTimeout(done,4000);window.__nxResetting=true})()</script>
 <script>window.__nxBoot=Date.now();window.__nxErr=[];addEventListener('error',function(e){try{window.__nxErr.push(String(e.message||e))}catch(x){}});
 setTimeout(function(){var s=document.getElementById('splash');if(s&&!window.__nxReady){s.style.display='none';try{if(!sessionStorage.getItem('nx.rescue')){sessionStorage.setItem('nx.rescue','1');var c=JSON.parse(localStorage.getItem('navix.cfg')||'{}');localStorage.setItem('navix.cfg.bak',JSON.stringify(c));localStorage.setItem('navix.cfg',JSON.stringify({perm:!!c.perm,locAllowed:!!c.locAllowed,lang:c.lang||'ar',places:c.places||{}}));location.reload()}}catch(x){}}},9000);</script>
 <link rel="icon" href="icon-192.png">
