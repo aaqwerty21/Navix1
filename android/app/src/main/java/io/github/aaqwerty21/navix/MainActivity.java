@@ -68,7 +68,10 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         s.setTextZoom(100);
         s.setSupportZoom(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " NavixApp/2");
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setJavaScriptCanOpenWindowsAutomatically(false);
+        s.setUserAgentString(s.getUserAgentString() + " NavixApp/3");
 
         web.addJavascriptInterface(new Bridge(), "NavixNative");
 
@@ -76,8 +79,8 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
-                if (HOST.equals(u.getHost())) return false;
-                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) { }
+                if (HOST.equals(u.getHost()) && "https".equals(u.getScheme())) return false;
+                openOutside(u.toString(), null);
                 return true;
             }
 
@@ -155,7 +158,27 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     }
 
     @Override
-    protected void onResume() { super.onResume(); web.onResume(); }
+    protected void onResume() {
+        super.onResume();
+        web.onResume();
+        js("window.checkUpdate&&checkUpdate(false)");
+    }
+
+    /** Opens a link in another app (Telegram, browser). Tries the app link first, then the web link. */
+    boolean openOutside(String first, String fallback) {
+        for (String url : new String[]{first, fallback}) {
+            if (url == null || url.isEmpty()) continue;
+            String scheme = Uri.parse(url).getScheme();
+            if (scheme == null || !(scheme.equals("https") || scheme.equals("http") || scheme.equals("tg") || scheme.equals("mailto"))) continue;
+            try {
+                Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return true;
+            } catch (Exception ignored) { }
+        }
+        return false;
+    }
 
     @Override
     protected void onPause() { web.onPause(); super.onPause(); }
@@ -197,7 +220,14 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     class Bridge {
         @JavascriptInterface public boolean ttsReady() { return ttsReady; }
 
-        @JavascriptInterface public String version() { return "2"; }
+        @JavascriptInterface public String version() { return "3"; }
+
+        @JavascriptInterface
+        public void openUrl(final String url, final String fallback) {
+            runOnUiThread(() -> {
+                if (!openOutside(url, fallback)) js("window.toast&&toast('Telegram?')");
+            });
+        }
 
         @JavascriptInterface
         public void speak(int id, String text, String lang, float rate, float vol) {
