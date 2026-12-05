@@ -83,6 +83,10 @@ input{font:inherit;color:inherit}
 .search{display:flex;align-items:center;gap:10px;height:54px;padding:0 8px 0 14px;margin-top:18px;border-radius:18px;border:1px solid var(--glass-b);background:var(--glass);width:100%;text-align:start;color:var(--muted)}
 .search .mic{margin-inline-start:auto;width:38px;height:38px;border-radius:50%;background:var(--sel);display:grid;place-items:center;color:var(--accent)}
 .mapcard{position:relative;height:236px;margin-top:16px;overflow:hidden;border-radius:22px;border:1px solid var(--glass-b);box-shadow:var(--shadow);background:var(--sky)}
+.govrow{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--glass-b)}
+.govme{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(0,229,255,.15);color:var(--accent);vertical-align:middle}
+.govrow:first-child{border-top:0}
+.govrow.busy{background:linear-gradient(90deg,rgba(0,229,255,.06),transparent);margin:0 -14px;padding:12px 14px}
 .mapbtn{position:absolute;width:42px;height:42px;border-radius:50%;background:var(--surface);color:var(--text);box-shadow:var(--shadow);border:1px solid var(--glass-b);display:grid;place-items:center;font-size:20px;z-index:4}
 
 .mapcard .inner{position:absolute;inset:0;transition:transform .6s}
@@ -530,7 +534,7 @@ ar:{permTitle:'Navix يحتاج موقعك',perm1:'لحساب المسار وا�
  simulate:'▶ محاكاة الرحلة على هذا المسار',routesN:'مسارات',turnsN:'منعطفات',via:'عبر {s}',whyFastR:'لماذا؟ أقل وقت حسب الطرق',whyShortR:'لماذا؟ أقصر مسافة وأقل وقود',whySafeR:'لماذا؟ منعطفات أقل وقيادة أهدأ',whyAltR:'مسار بديل',altR:'بديل',
  saveHome:'احفظه كبيت',saveWork:'احفظه كعمل',homeSaved:'تم حفظ البيت',workSaved:'تم حفظ العمل',setPlace:'ما حددت هذا المكان بعد. ابحث عنه، وبشاشة المسارات دوس "احفظه كبيت" أو "احفظه كعمل"',
  gpsNoneSim:'ما وصلني موقعك من GPS، راح أشغّل محاكاة على المسار',simX:'محاكاة ×{n}',gpsLive:'GPS مباشر',reroute:'خرجت عن المسار، جارٍ حساب مسار جديد',recenter:'◎ رجوع للمسار',rerouted:'تم تحديث المسار',signalAhead:'🚦 إشارة ضوئية بعد {d}',arrivedR:'{t} دقيقة · {k}',
- mapSource:'مصدر الخريطة',offline:'خرائط بدون إنترنت',offHow:'الخريطة تنحفظ وحدها للأماكن اللي تمر بيها. ونزّل منطقة كاملة حتى تشوف الخريطة وتكمل رحلتك إذا انقطع النت.',offNote:'بدون إنترنت تشتغل: الخريطة المنزّلة، ومكانك، والرحلة اللي بديتها. البحث وحساب مسار جديد يحتاجن إنترنت.',offRadius:'المساحة حولك',offEst:'تقريباً',offDl:'📥 نزّل المنطقة حولي',offDlDest:'📥 نزّل منطقة الوجهة',offCancel:'إيقاف التنزيل',offSaved:'المناطق المنزّلة',offNone:'ما نزّلت أي منطقة بعد',offUsed:'المساحة المستخدمة',offDone:'تم تنزيل الخريطة ✓',offFail:'التنزيل توقف، تأكد من الإنترنت وحاول مرة ثانية',offNeedNet:'تحتاج إنترنت حتى تنزّل الخريطة',offNeedHttps:'تنزيل الخرائط يشتغل من رابط https أو من تطبيق APK',offDel:'حذف',offDeleted:'انحذفت المنطقة',offCleared:'انمسحت كل الخرائط',offClear:'مسح كل الخرائط المحفوظة',offNow:'أنت بدون إنترنت، Navix يستخدم الخرائط المحفوظة',offBack:'رجع الإنترنت ✓',offArea:'منطقة',offTiles:'قطعة',srcReal:'حقيقية',srcDemo:'تجريبية',srcRealS:'خرائط OpenStreetMap ومسارات حقيقية، تحتاج إنترنت',satSoon:'القمر الصناعي يحتاج مزوّد مدفوع، قريباً. استخدمت الخريطة القياسية',
+ mapSource:'مصدر الخريطة',offline:'خرائط بدون إنترنت',offHow:'الخريطة تنحفظ وحدها للأماكن اللي تمر بيها. ونزّل منطقة كاملة حتى تشوف الخريطة وتكمل رحلتك إذا انقطع النت.',offNote:'بدون إنترنت تشتغل: الخريطة المنزّلة، ومكانك، والرحلة اللي بديتها. البحث وحساب مسار جديد يحتاجن إنترنت.',offRadius:'المساحة حولك',offEst:'تقريباً',offDl:'📥 نزّل المنطقة حولي',offDlDest:'📥 نزّل منطقة الوجهة',offCancel:'إيقاف التنزيل',offSaved:'المناطق المنزّلة',offNone:'ما نزّلت أي منطقة بعد',offUsed:'المساحة المستخدمة',offDone:'تم تنزيل الخريطة ✓',offFail:'التنزيل توقف، تأكد من الإنترنت وحاول مرة ثانية',offNeedNet:'تحتاج إنترنت حتى تنزّل الخريطة',offNeedHttps:'تنزيل الخرائط يشتغل من رابط https أو من تطبيق APK',offDel:'حذف',offDeleted:'انحذفت المنطقة',offCleared:'انمسحت كل الخرائط',offClear:'مسح كل الخرائط المحفوظة',offNow:'أنت بدون إنترنت، Navix يستخدم الخرائط المحفوظة',offBack:'رجع الإنترنت ✓',offArea:'منطقة',offTiles:'قطعة',offHowGov:'نزّل محافظة كاملة حتى تشتغل الخريطة بيها بدون إنترنت. الخريطة هم تنحفظ وحدها للأماكن اللي تمر بيها.',offGet:'تنزيل',offStopB:'إيقاف',offYourGov:'محافظتك',offPrep:'جاري تجهيز حدود المحافظة…',offBusy:'انتظر يخلص التنزيل الحالي',offStopped:'توقف التنزيل، تكدر تكمله بعدين من نفس المكان',offOldAreas:'مناطق منزّلة سابقاً',offKeepOpen:'خلي التطبيق مفتوح أثناء التنزيل. المحافظات الكبيرة مثل الأنبار ونينوى تاخذ وقت، وإذا انقطع التنزيل يكمل من مكانه.',srcReal:'حقيقية',srcDemo:'تجريبية',srcRealS:'خرائط OpenStreetMap ومسارات حقيقية، تحتاج إنترنت',satSoon:'القمر الصناعي يحتاج مزوّد مدفوع، قريباً. استخدمت الخريطة القياسية',
 drivePrefs:'تفضيلات القيادة',accountSec:'الحساب',pGeneral:'عام',pMap:'عرض الخريطة',pSound:'الأصوات والإرشاد',pNav:'الملاحة والمسارات',pVehicle:'تفاصيل المركبة',pAlerts:'التنبيهات والتحذيرات',pSafety:'السلامة',pNotif:'الإشعارات',pAbout:'حول Navix',
  units:'وحدة المسافات',unitKm:'كيلومتر',unitMi:'ميل',clockFmt:'صيغة الوقت',h24:'24 ساعة',h12:'12 ساعة',keepAwake:'منع قفل الشاشة أثناء القيادة',keepAwakeS:'الشاشة تبقى شغالة طول الرحلة',privacyMode:'إخفاء الطابع الشخصي',privacyModeS:'إخفاء اسمك داخل التطبيق',driverHidden:'سائق',
  appearance:'المظهر',nightSafeAuto:'الليل الآمن تلقائياً',nightSafeAutoS:'بعد الغروب تتحول الخريطة لنمط الليل الآمن',mapViewMode:'طريقة عرض الخريطة',northUp:'الشمال دائماً للأعلى',northUpS:'الخريطة ثابتة والسهم هو اللي يلف',autoZoom:'تقريب تلقائي',autoZoomS:'يبعّد الخريطة كلما زادت سرعتك',carIcon:'أيقونة السيارة',iconArrow:'سهم',iconCar:'سيارة',iconPuck:'نقطة',
@@ -588,7 +592,7 @@ en:{permTitle:'Navix needs your location',perm1:'To calculate routes and guide y
  simulate:'▶ Simulate this route',routesN:'routes',turnsN:'turns',via:'via {s}',whyFastR:'Why? Least time on these roads',whyShortR:'Why? Shortest distance, less fuel',whySafeR:'Why? Fewer turns, calmer drive',whyAltR:'Alternative route',altR:'Alternative',
  saveHome:'Save as home',saveWork:'Save as work',homeSaved:'Home saved',workSaved:'Work saved',setPlace:'Not set yet. Search for it, then tap "Save as home" or "Save as work" on the routes screen',
  gpsNoneSim:'No GPS fix yet, starting a simulation on the route',simX:'Simulation ×{n}',gpsLive:'Live GPS',reroute:'You left the route, recalculating',recenter:'◎ Re-center',rerouted:'Route updated',signalAhead:'🚦 Traffic light in {d}',arrivedR:'{t} min · {k}',
- mapSource:'Map source',offline:'Offline maps',offHow:'Maps are saved automatically for places you pass. Download a whole area to keep seeing the map and continue your trip without internet.',offNote:'Offline you still have: downloaded maps, your location and the trip you already started. Search and new routes need internet.',offRadius:'Area around you',offEst:'about',offDl:'📥 Download area around me',offDlDest:'📥 Download destination area',offCancel:'Stop download',offSaved:'Downloaded areas',offNone:'No areas downloaded yet',offUsed:'Storage used',offDone:'Map downloaded ✓',offFail:'Download stopped. Check the internet and try again',offNeedNet:'You need internet to download maps',offNeedHttps:'Map downloads work from the https link or the APK app',offDel:'Delete',offDeleted:'Area deleted',offCleared:'All maps cleared',offClear:'Clear all saved maps',offNow:'You are offline, Navix is using saved maps',offBack:'Back online ✓',offArea:'Area',offTiles:'tiles',srcReal:'Real',srcDemo:'Demo',srcRealS:'OpenStreetMap maps and real routes; needs internet',satSoon:'Satellite needs a paid provider, coming later. Using the standard map',
+ mapSource:'Map source',offline:'Offline maps',offHow:'Maps are saved automatically for places you pass. Download a whole area to keep seeing the map and continue your trip without internet.',offNote:'Offline you still have: downloaded maps, your location and the trip you already started. Search and new routes need internet.',offRadius:'Area around you',offEst:'about',offDl:'📥 Download area around me',offDlDest:'📥 Download destination area',offCancel:'Stop download',offSaved:'Downloaded areas',offNone:'No areas downloaded yet',offUsed:'Storage used',offDone:'Map downloaded ✓',offFail:'Download stopped. Check the internet and try again',offNeedNet:'You need internet to download maps',offNeedHttps:'Map downloads work from the https link or the APK app',offDel:'Delete',offDeleted:'Area deleted',offCleared:'All maps cleared',offClear:'Clear all saved maps',offNow:'You are offline, Navix is using saved maps',offBack:'Back online ✓',offArea:'Area',offTiles:'tiles',offHowGov:'Download a whole governorate so the map works there without internet. Places you pass are also saved automatically.',offGet:'Download',offStopB:'Stop',offYourGov:'Yours',offPrep:'Preparing governorate borders…',offBusy:'Wait for the current download to finish',offStopped:'Download stopped. You can resume it later',offOldAreas:'Previously downloaded areas',offKeepOpen:'Keep the app open while downloading. Large governorates like Anbar and Nineveh take a while; an interrupted download resumes where it stopped.',srcReal:'Real',srcDemo:'Demo',srcRealS:'OpenStreetMap maps and real routes; needs internet',satSoon:'Satellite needs a paid provider, coming later. Using the standard map',
 drivePrefs:'Driving preferences',accountSec:'Account',pGeneral:'General',pMap:'Map display',pSound:'Sound & voice',pNav:'Navigation & routes',pVehicle:'Vehicle details',pAlerts:'Alerts & warnings',pSafety:'Safety',pNotif:'Notifications',pAbout:'About Navix',
  units:'Distance units',unitKm:'Kilometers',unitMi:'Miles',clockFmt:'Time format',h24:'24-hour',h12:'12-hour',keepAwake:'Keep screen on while driving',keepAwakeS:'The screen stays on for the whole trip',privacyMode:'Hide personal details',privacyModeS:'Hide your name inside the app',driverHidden:'Driver',
  appearance:'Appearance',nightSafeAuto:'Night safety automatically',nightSafeAutoS:'After sunset the map switches to night safety style',mapViewMode:'Map view',northUp:'North always up',northUpS:'The map stays still and the arrow turns',autoZoom:'Auto zoom',autoZoomS:'Zooms out as your speed increases',carIcon:'Car icon',iconArrow:'Arrow',iconCar:'Car',iconPuck:'Dot',
@@ -1694,7 +1698,7 @@ const NX_SPRITE='https://tiles.openfreemap.org/sprites/ofm_f384/ofm';
 async function nxCache(){return NXC.c||(NXC.c=await caches.open(NXC.name))}
 const nxKey=u=>u.replace(/\/planet\/[^/]+\/(\d+\/\d+\/\d+\.pbf)/,'/planet/v/$1');
 const nxStatic=u=>/\.(pbf|png|jpg|jpeg|webp)(\?|$)/.test(u)||/\/sprites\//.test(u);
-async function nxStore(key,buf,type){try{const c=await nxCache();await c.put(key,new Response(buf,{headers:{'content-type':type||'application/octet-stream','x-nx-t':String(Date.now())}}))}catch(e){}}
+async function nxStore(key,buf,type){try{const c=await nxCache();await c.put(key,new Response(buf,{headers:{'content-type':type||'application/octet-stream','x-nx-t':String(Date.now()),'x-nx-n':String(buf.byteLength||0)}}))}catch(e){}}
 async function nxNet(url,ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);
   try{const r=await fetch(url,{signal:ac.signal});if(!r.ok)throw new Error('http '+r.status);const b=await r.arrayBuffer();await nxStore(nxKey(url),b,r.headers.get('content-type'));return b}finally{clearTimeout(tm)}}
 async function nxGet(url){const key=nxKey(url),c=await nxCache();
@@ -1720,59 +1724,117 @@ function nxTiles(c,rKm,zMax=14,zMin=0){const dLat=rKm/110.9,dLon=rKm/(111.32*Mat
 const nxEstMB=n=>Math.max(1,Math.round(n*38/1024));
 function offAreas(){try{return JSON.parse(localStorage.getItem('navix.offline')||'[]')}catch(e){return[]}}
 function offSaveAreas(a){try{localStorage.setItem('navix.offline',JSON.stringify(a))}catch(e){}}
-function offSummary(){const a=offAreas();return a.length?`${a.length} · ${a.reduce((s,x)=>s+(x.mb||0),0)} MB`:''}
-let offR=25;
-async function offDownload(where){
-  if(NXC.dl)return;
+const GOVS=[
+ ['baghdad','بغداد','Baghdad','Baghdad Governorate',[43.95,32.80,44.85,33.75]],
+ ['basra','البصرة','Basra','Basra Governorate',[46.30,29.06,48.65,31.40]],
+ ['nineveh','نينوى','Nineveh','Nineveh Governorate',[41.15,35.20,44.20,37.10]],
+ ['erbil','أربيل','Erbil','Erbil Governorate',[43.30,35.55,45.10,37.35]],
+ ['sulaymaniyah','السليمانية','Sulaymaniyah','Sulaymaniyah Governorate',[44.65,34.65,46.40,36.55]],
+ ['duhok','دهوك','Duhok','Duhok Governorate',[42.30,36.55,44.30,37.40]],
+ ['halabja','حلبجة','Halabja','Halabja Governorate',[45.70,35.00,46.25,35.40]],
+ ['kirkuk','كركوك','Kirkuk','Kirkuk Governorate',[43.30,34.85,45.10,35.95]],
+ ['saladin','صلاح الدين','Saladin','Saladin Governorate',[42.95,33.35,44.95,35.35]],
+ ['diyala','ديالى','Diyala','Diyala Governorate',[44.25,33.15,46.20,35.10]],
+ ['anbar','الأنبار','Anbar','Al Anbar Governorate',[38.79,30.95,44.05,34.70]],
+ ['babil','بابل','Babil','Babylon Governorate',[44.00,32.10,45.15,33.10]],
+ ['karbala','كربلاء','Karbala','Karbala Governorate',[42.95,32.15,44.40,32.95]],
+ ['najaf','النجف','Najaf','Najaf Governorate',[42.10,29.10,44.85,32.35]],
+ ['wasit','واسط','Wasit','Wasit Governorate',[44.40,31.75,46.70,33.50]],
+ ['qadisiyah','الديوانية','Al-Qadisiyah','Al-Qadisiyah Governorate',[44.40,31.25,45.75,32.45]],
+ ['maysan','ميسان','Maysan','Maysan Governorate',[46.30,31.00,47.95,32.85]],
+ ['dhiqar','ذي قار','Dhi Qar','Dhi Qar Governorate',[45.50,30.45,47.35,32.05]],
+ ['muthanna','المثنى','Muthanna','Al Muthanna Governorate',[43.50,29.05,46.50,31.70]]
+].map(([id,ar,en,q,bb])=>({id,ar,en,q,bb}));
+const govName=g=>cfg.lang==='ar'?g.ar:g.en;
+function offGovs(){try{return JSON.parse(localStorage.getItem('navix.offgov')||'{}')}catch(e){return{}}}
+function offSaveGovs(o){try{localStorage.setItem('navix.offgov',JSON.stringify(o))}catch(e){toast(t('offFail'))}}
+function offSummary(){const o=Object.values(offGovs()),a=offAreas();const n=o.length+a.length;return n?`${n} · ${o.concat(a).reduce((s,x)=>s+(x.mb||0),0)} MB`:''}
+// ---- polygons ----
+function polyRings(geo){if(!geo)return null;if(geo.type==='Polygon')return geo.coordinates;if(geo.type==='MultiPolygon')return geo.coordinates.flat();return null}
+function ringsBB(R){const b=[180,90,-180,-90];R.forEach(r=>r.forEach(([x,y])=>{if(x<b[0])b[0]=x;if(y<b[1])b[1]=y;if(x>b[2])b[2]=x;if(y>b[3])b[3]=y}));return b}
+function inRings(R,lon,lat){let ins=false;for(const r of R){for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];
+  if(((a[1]>lat)!==(b[1]>lat))&&(lon<(b[0]-a[0])*(lat-a[1])/(b[1]-a[1])+a[0]))ins=!ins}}return ins}
+const x2lon=(x,z)=>x/2**z*360-180;
+const y2lat=(y,z)=>{const n=Math.PI-2*Math.PI*y/2**z;return 180/Math.PI*Math.atan(.5*(Math.exp(n)-Math.exp(-n)))};
+function govTiles(bb,R){const out=[];
+  for(let z=0;z<=14;z++){const x0=lon2x(bb[0],z),x1=lon2x(bb[2],z),y0=lat2y(bb[3],z),y1=lat2y(bb[1],z);
+    for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){
+      if(z>=8&&R){const w=x2lon(x,z),e=x2lon(x+1,z),n=y2lat(y,z),s2=y2lat(y+1,z),mx=(w+e)/2,my=(n+s2)/2;
+        if(!(inRings(R,mx,my)||inRings(R,w,n)||inRings(R,e,n)||inRings(R,w,s2)||inRings(R,e,s2)))continue}
+      out.push([z,x,y])}}return out}
+const govEstTiles=g=>{const b=g.bb,dx=(b[2]-b[0])*2**14/360,dy=(b[3]-b[1])*2**14/360/Math.cos((b[1]+b[3])/2*Math.PI/180);return Math.round(dx*dy*.62*1.33)};
+const GOV_KB={baghdad:60,basra:35,halabja:32,erbil:30,sulaymaniyah:30,duhok:30,anbar:10,muthanna:10,najaf:12};
+const govEstMB=g=>Math.max(5,Math.round(govEstTiles(g)*(GOV_KB[g.id]||20)/1024/10)*10);
+function govHere(){const p=curPos();return GOVS.filter(g=>p[0]>=g.bb[0]&&p[0]<=g.bb[2]&&p[1]>=g.bb[1]&&p[1]<=g.bb[3]).sort((a,b)=>(a.bb[2]-a.bb[0])*(a.bb[3]-a.bb[1])-(b.bb[2]-b.bb[0])*(b.bb[3]-b.bb[1]))[0]||null}
+async function govShape(g){
+  try{const u=`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(g.q)}&countrycodes=iq&format=jsonv2&polygon_geojson=1&polygon_threshold=0.005&limit=5&accept-language=en`;
+    const j=await (await fetch(u)).json();
+    for(const r of j||[]){const R=polyRings(r.geojson);if(!R)continue;const b=ringsBB(R),cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;
+      if(cx>=g.bb[0]-.3&&cx<=g.bb[2]+.3&&cy>=g.bb[1]-.3&&cy<=g.bb[3]+.3&&(b[2]-b[0])>.1)
+        return{bb:b,R:R.map(r=>r.map(([x,y])=>[+x.toFixed(4),+y.toFixed(4)]))}}}catch(e){}
+  return{bb:g.bb,R:null}}
+// ---- download one governorate ----
+async function offDownloadGov(id){
+  if(NXC.dl){toast(t('offBusy'),2500);return}
   if(!window.caches||isFileProto()){toast(t('offNeedHttps'),4000);return}
   if(!navigator.onLine){toast(t('offNeedNet'),3500);return}
-  const c0=where==='dest'&&state.place&&state.place.ll?state.place.ll:curPos(),r=offR;
-  const job=NXC.dl={stop:false,done:0,total:0,bytes:0,fail:0};renderOffline();
+  const g=GOVS.find(x=>x.id===id);if(!g)return;
+  const job=NXC.dl={id,stop:false,done:0,total:0,bytes:0,fail:0,phase:'prep'};renderOffline();
+  let wl=null;try{wl=await navigator.wakeLock.request('screen')}catch(e){}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
   try{
-    // styles, tilejson, sprites, glyphs, map library
-    const extras=[RCFG.styles.dark,RCFG.styles.light,NX_SPRITE+'.json',NX_SPRITE+'.png',NX_SPRITE+'@2x.json',NX_SPRITE+'@2x.png'];
-    NX_FONTS.forEach(f=>NX_RANGES.forEach(r0=>extras.push(`https://tiles.openfreemap.org/fonts/${encodeURIComponent(f)}/${r0}-${r0+255}.pbf`)));
+    const shape=await govShape(g);if(job.stop)throw new Error('stop');
     const tj=JSON.parse(new TextDecoder().decode(await nxGet('https://tiles.openfreemap.org/planet')));
     const tpl=(tj.tiles||[])[0];if(!tpl)throw new Error('notiles');
-    const tiles=nxTiles(c0,r).map(([z,x,y])=>tpl.replace('{z}',z).replace('{x}',x).replace('{y}',y));
-    const ne=nxTiles(c0,r,6,0).map(([z,x,y])=>`https://tiles.openfreemap.org/natural_earth/ne2sr/${z}/${x}/${y}.png`);
-    const all=[...extras,...ne,...tiles];job.total=all.length+3;
+    const coords=govTiles(shape.bb,shape.R);
+    const extras=[RCFG.styles.dark,RCFG.styles.light,NX_SPRITE+'.json',NX_SPRITE+'.png',NX_SPRITE+'@2x.json',NX_SPRITE+'@2x.png'];
+    NX_FONTS.forEach(f=>NX_RANGES.forEach(r0=>extras.push(`https://tiles.openfreemap.org/fonts/${encodeURIComponent(f)}/${r0}-${r0+255}.pbf`)));
+    coords.filter(c=>c[0]<=6).forEach(([z,x,y])=>extras.push(`https://tiles.openfreemap.org/natural_earth/ne2sr/${z}/${x}/${y}.png`));
+    const all=[...extras,...coords.map(([z,x,y])=>tpl.replace('{z}',z).replace('{x}',x).replace('{y}',y))];
+    job.total=all.length+3;job.phase='dl';renderOffline();
     for(const u of [RCFG.lib,RCFG.css,RCFG.rtl[0]]){try{const r=await fetch(u);if(r.ok){const b=await r.arrayBuffer();const cc=await caches.open('nx-lib');await cc.put(u,new Response(b,{headers:{'content-type':r.headers.get('content-type')||'application/javascript'}}))}}catch(e){}job.done++}
     const cache=await nxCache();let i=0;
     const worker=async()=>{while(!job.stop&&i<all.length){const u=all[i++];
-      try{if(!(await cache.match(nxKey(u)))){const b=await nxNet(u,25000);job.bytes+=b.byteLength}}catch(e){job.fail++}
-      job.done++;if(job.done%8===0)offProgress()}};
-    await Promise.all(Array.from({length:6},worker));
-    if(job.stop){NXC.dl=null;renderOffline();return}
-    if(job.fail>all.length*.1)throw new Error('many fails');
-    const est=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate().catch(()=>null):null;
-    let name=`${t('offArea')} ${r} ${t('km')}`;
-    try{const j=await (await fetch(`${RCFG.photon}/reverse?lon=${c0[0]}&lat=${c0[1]}&lang=${cfg.lang==='ar'?'default':'en'}`)).json();const p=j.features&&j.features[0]&&j.features[0].properties;if(p)name=(p.city||p.district||p.county||p.name||name)+` · ${r} ${t('km')}`}catch(e){}
-    const a=offAreas();a.unshift({id:Date.now(),name,c:c0,r,n:tiles.length,mb:Math.max(1,Math.round(job.bytes/1048576))||nxEstMB(tiles.length),at:Date.now()});offSaveAreas(a);
-    NXC.dl=null;renderOffline();toast(t('offDone'),3000);buzz(20);
-  }catch(e){NXC.dl=null;renderOffline();toast(t('offFail'),4000)}
+      try{const hit=await cache.match(nxKey(u));if(hit)job.bytes+=+(hit.headers.get('x-nx-n')||0)||0;else{let b;try{b=await nxNet(u,30000)}catch(e){await new Promise(r=>setTimeout(r,1500));b=await nxNet(u,30000)}job.bytes+=b.byteLength}}catch(e){job.fail++}
+      job.done++;if(job.done%10===0)offProgress()}};
+    await Promise.all(Array.from({length:8},worker));
+    if(job.stop)throw new Error('stop');
+    if(job.fail>all.length*.05)throw new Error('fails');
+    const o=offGovs();o[id]={id,n:coords.length,mb:Math.max(1,Math.round(job.bytes/1048576)),at:Date.now(),bb:shape.bb,R:shape.R};offSaveGovs(o);
+    NXC.dl=null;renderOffline();toast(`${govName(g)}: ${t('offDone')}`,3500);buzz(25);
+  }catch(e){const stopped=job.stop;NXC.dl=null;renderOffline();toast(stopped?t('offStopped'):t('offFail'),4000)}
+  finally{try{wl&&wl.release()}catch(e){}}
 }
-function offProgress(){const j=NXC.dl,b=document.getElementById('offBar'),l=document.getElementById('offPct');if(!j||!b)return;const p=j.total?Math.min(100,Math.round(j.done/j.total*100)):0;b.style.width=p+'%';if(l)l.textContent=`${p}% · ${j.done}/${j.total} ${t('offTiles')}`}
+function offProgress(){const j=NXC.dl,b=document.getElementById('offBar'),l=document.getElementById('offPct');if(!j||!b)return;
+  const p=j.total?Math.min(100,Math.floor(j.done/j.total*100)):0;b.style.width=p+'%';
+  if(l)l.innerHTML=j.phase==='prep'?t('offPrep'):`<bdi dir="ltr">${p}% · ${Math.round(j.bytes/1048576)} MB</bdi>`}
 function offStop(){if(NXC.dl)NXC.dl.stop=true}
-async function offDelete(id){const a=offAreas(),A=a.find(x=>x.id===id);if(!A)return;const rest=a.filter(x=>x.id!==id);
-  try{const keep=new Set();rest.forEach(o=>nxTiles(o.c,o.r).forEach(k=>keep.add(k.join('/'))));const cache=await nxCache();
-    await Promise.all(nxTiles(A.c,A.r).filter(k=>!keep.has(k.join('/'))).map(([z,x,y])=>cache.delete(`https://tiles.openfreemap.org/planet/v/${z}/${x}/${y}.pbf`)))}catch(e){}
-  offSaveAreas(rest);renderOffline();toast(t('offDeleted'))}
-async function offClear(){try{await caches.delete(NXC.name);NXC.c=null}catch(e){}offSaveAreas([]);renderOffline();toast(t('offCleared'))}
+function offKeepSet(exceptGov,exceptArea){const keep=new Set();
+  Object.values(offGovs()).forEach(o=>{if(o.id!==exceptGov)govTiles(o.bb,o.R).forEach(k=>keep.add(k.join('/')))});
+  offAreas().forEach(a=>{if(a.id!==exceptArea)nxTiles(a.c,a.r).forEach(k=>keep.add(k.join('/')))});return keep}
+async function offDropTiles(list,keep){try{const cache=await nxCache();
+  for(let i=0;i<list.length;i+=200)await Promise.all(list.slice(i,i+200).filter(k=>!keep.has(k.join('/'))).map(([z,x,y])=>cache.delete(`https://tiles.openfreemap.org/planet/v/${z}/${x}/${y}.pbf`)))}catch(e){}}
+async function offDeleteGov(id){const o=offGovs(),G=o[id];if(!G)return;
+  await offDropTiles(govTiles(G.bb,G.R),offKeepSet(id,null));delete o[id];offSaveGovs(o);renderOffline();toast(t('offDeleted'))}
+async function offDelete(id){const a=offAreas(),A=a.find(x=>x.id===id);if(!A)return;
+  await offDropTiles(nxTiles(A.c,A.r),offKeepSet(null,id));offSaveAreas(a.filter(x=>x.id!==id));renderOffline();toast(t('offDeleted'))}
+async function offClear(){try{await caches.delete(NXC.name);NXC.c=null}catch(e){}offSaveAreas([]);offSaveGovs({});renderOffline();toast(t('offCleared'))}
 async function renderOffline(){const box=document.getElementById('offBox');if(!box)return;
-  const n=nxTiles(curPos(),offR).length,a=offAreas(),j=NXC.dl,dateF=d=>new Date(d).toLocaleDateString(cfg.lang==='ar'?'ar-IQ':'en-GB');
-  box.innerHTML=`<div class="sblock" style="font-size:13px;color:var(--muted);line-height:1.7">${t('offHow')}</div>
-  <div class="sblock"><div class="slab row between"><span>${t('offRadius')}</span><span class="num">${t('offEst')} ${nxEstMB(n)} MB</span></div>
-   <div class="pill">${[10,25,50].map(r=>`<button class="${offR===r?'on':''}" onclick="offR=${r};renderOffline()" ${j?'disabled':''}>${r} ${t('km')}</button>`).join('')}</div></div>
-  ${j?`<div class="sblock"><div style="height:10px;border-radius:6px;background:var(--glass-b);overflow:hidden"><div id="offBar" style="height:100%;width:0;background:linear-gradient(90deg,#2F7BFF,#00E5FF);transition:width .3s"></div></div><div class="muted" id="offPct" style="font-size:12px;margin-top:6px"></div></div>
-   <button class="srowb" onclick="offStop()"><div class="lt" style="color:var(--danger);font-weight:700;text-align:center">${t('offCancel')}</div></button>`
-  :`<button class="srowb" onclick="offDownload('here')"><div class="lt" style="color:var(--accent);font-weight:800;text-align:center">${t('offDl')}</div></button>
-   ${state.place&&state.place.ll?`<button class="srowb" onclick="offDownload('dest')"><div class="lt" style="color:var(--accent);font-weight:700;text-align:center">${t('offDlDest')}</div></button>`:''}`}
-  <div class="sblock"><div class="slab">${t('offSaved')}</div>${a.length?a.map(o=>`<div class="row between" style="padding:10px 0;border-top:1px solid var(--glass-b)"><div style="min-width:0"><div style="font-weight:700">🗺️ ${esc(o.name)}</div><div class="muted" style="font-size:12px">${o.mb} MB · ${dateF(o.at)}</div></div><button class="chip" style="color:var(--danger)" onclick="offDelete(${o.id})">${t('offDel')}</button></div>`).join(''):`<div class="muted" style="font-size:13px">${t('offNone')}</div>`}</div>
+  const o=offGovs(),a=offAreas(),j=NXC.dl,here=govHere(),dateF=d=>new Date(d).toLocaleDateString(cfg.lang==='ar'?'ar-IQ':'en-GB');
+  const order=[...(here?[here]:[]),...GOVS.filter(g=>g!==here)];
+  const row=g=>{const sv=o[g.id],busy=j&&j.id===g.id;
+    return `<div class="govrow${busy?' busy':''}"><div style="min-width:0;flex:1"><div style="font-weight:800">${sv?'✅ ':''}${esc(govName(g))}${g===here?` <span class="govme">${t('offYourGov')}</span>`:''}</div>
+      <div class="muted" style="font-size:12px">${sv?`<bdi dir="ltr">${sv.mb} MB</bdi> · ${dateF(sv.at)}`:`${t('offEst')} <bdi dir="ltr">${govEstMB(g)} MB</bdi>`}</div>
+      ${busy?`<div style="height:8px;border-radius:6px;background:var(--glass-b);overflow:hidden;margin-top:8px"><div id="offBar" style="height:100%;width:0;background:linear-gradient(90deg,#2F7BFF,#00E5FF);transition:width .3s"></div></div><div class="muted" id="offPct" style="font-size:12px;margin-top:4px"></div>`:''}</div>
+      ${busy?`<button class="chip" style="color:var(--danger)" onclick="offStop()">${t('offStopB')}</button>`
+        :sv?`<button class="chip" style="color:var(--danger)" onclick="offDeleteGov('${g.id}')">${t('offDel')}</button>`
+        :`<button class="chip" style="color:var(--accent);font-weight:800;${j?'opacity:.35':''}" onclick="offDownloadGov('${g.id}')" ${j?'disabled':''}>📥 ${t('offGet')}</button>`}</div>`};
+  box.innerHTML=`<div class="sblock" style="font-size:13px;color:var(--muted);line-height:1.7">${t('offHowGov')}</div>
+  <div class="sblock" style="padding-top:4px">${order.map(row).join('')}</div>
+  ${a.length?`<div class="sblock"><div class="slab">${t('offOldAreas')}</div>${a.map(x=>`<div class="govrow"><div style="flex:1;min-width:0"><div style="font-weight:700">🗺️ ${esc(x.name)}</div><div class="muted" style="font-size:12px">${x.mb} MB</div></div><button class="chip" style="color:var(--danger)" onclick="offDelete(${x.id})">${t('offDel')}</button></div>`).join('')}</div>`:''}
   <div class="sblock muted" style="font-size:12px" id="offUse"></div>
-  <div class="sblock" style="font-size:13px;color:var(--muted);line-height:1.7">ℹ️ ${t('offNote')}</div>
-  ${a.length?`<button class="srowb" onclick="offClear()"><div class="lt" style="color:var(--danger);text-align:center">${t('offClear')}</div></button>`:''}`;
+  <div class="sblock" style="font-size:13px;color:var(--muted);line-height:1.7">ℹ️ ${t('offNote')}<br>⏱️ ${t('offKeepOpen')}</div>
+  ${Object.keys(o).length||a.length?`<button class="srowb" onclick="offClear()"><div class="lt" style="color:var(--danger);text-align:center">${t('offClear')}</div></button>`:''}`;
   offProgress();
   try{const e=await navigator.storage.estimate();const u=document.getElementById('offUse');if(u)u.textContent=`${t('offUsed')}: ${Math.round(e.usage/1048576)} MB`}catch(e){}
 }

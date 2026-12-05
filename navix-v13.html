@@ -1763,7 +1763,8 @@ function govTiles(bb,R){const out=[];
         if(!(inRings(R,mx,my)||inRings(R,w,n)||inRings(R,e,n)||inRings(R,w,s2)||inRings(R,e,s2)))continue}
       out.push([z,x,y])}}return out}
 const govEstTiles=g=>{const b=g.bb,dx=(b[2]-b[0])*2**14/360,dy=(b[3]-b[1])*2**14/360/Math.cos((b[1]+b[3])/2*Math.PI/180);return Math.round(dx*dy*.62*1.33)};
-const govEstMB=g=>Math.max(5,Math.round(govEstTiles(g)*(g.id==='baghdad'?45:g.id==='basra'?22:11)/1024));
+const GOV_KB={baghdad:60,basra:35,halabja:32,erbil:30,sulaymaniyah:30,duhok:30,anbar:10,muthanna:10,najaf:12};
+const govEstMB=g=>Math.max(5,Math.round(govEstTiles(g)*(GOV_KB[g.id]||20)/1024/10)*10);
 function govHere(){const p=curPos();return GOVS.filter(g=>p[0]>=g.bb[0]&&p[0]<=g.bb[2]&&p[1]>=g.bb[1]&&p[1]<=g.bb[3]).sort((a,b)=>(a.bb[2]-a.bb[0])*(a.bb[3]-a.bb[1])-(b.bb[2]-b.bb[0])*(b.bb[3]-b.bb[1]))[0]||null}
 async function govShape(g){
   try{const u=`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(g.q)}&countrycodes=iq&format=jsonv2&polygon_geojson=1&polygon_threshold=0.005&limit=5&accept-language=en`;
