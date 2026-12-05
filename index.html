@@ -11,6 +11,8 @@
 <title>Navix</title>
 <script>(function(){try{var q=location.search,touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0,app=matchMedia('(display-mode: standalone)').matches||document.referrer.indexOf('android-app://')===0;if(/[?&]frame=1/.test(q))return;if(touch||app||/[?&]full=1/.test(q))document.documentElement.classList.add('fs')}catch(e){}})()</script>
 <link rel="manifest" href="manifest.webmanifest">
+<script>window.__nxBoot=Date.now();window.__nxErr=[];addEventListener('error',function(e){try{window.__nxErr.push(String(e.message||e))}catch(x){}});
+setTimeout(function(){var s=document.getElementById('splash');if(s&&!window.__nxReady){s.style.display='none';try{if(!sessionStorage.getItem('nx.rescue')){sessionStorage.setItem('nx.rescue','1');var c=JSON.parse(localStorage.getItem('navix.cfg')||'{}');localStorage.setItem('navix.cfg.bak',JSON.stringify(c));localStorage.setItem('navix.cfg',JSON.stringify({perm:!!c.perm,locAllowed:!!c.locAllowed,lang:c.lang||'ar',places:c.places||{}}));location.reload()}}catch(x){}}},9000);</script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -666,7 +668,7 @@ const fmt=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]??'');
 /* ================= Settings ================= */
 const DEF={mapSource:'real',locAllowed:false,places:{},units:'km',clock:'24',keepAwake:true,privacyMode:false,nightSafeAuto:false,northUp:false,autoZoom:true,carIcon:'arrow',carColor:'#2F7BFF',carSize:'m',homeCar:true,showTraffic:true,showPOI:true,showNames:true,guide:'normal',vol:1,inputLang:'',voiceReport:true,prefRoute:'fast',unpaved:true,uturns:false,autoReroute:true,altRoutes:true,vType:'private',fuelType:'regular',aCams:true,aAcc:true,aPot:true,aEms:true,aLights:true,speedWarn:'0',crashDetect:false,shareData:true,saveHistory:true,nTrips:true,nTraffic:true,nCommunity:false,nWeather:true,voiceURI:'',rate:0,showCams:true,showLights:true,showLimits:true,theme:'dark',view:'2d',style:'standard',autoTilt:true,voice:true,chime:true,alertsVoice:true,tolls:false,highways:false,lang:'ar',sos:false,fatigue:true,profile:'pSafe',perm:false,car:null};
 let cfg={...DEF};
-try{cfg={...DEF,...JSON.parse(localStorage.getItem('navix.cfg')||'{}')};if(cfg.car===true)cfg.car=null;if(cfg.voice===false&&!localStorage.getItem('navix.mig1')){cfg.guide='off'}localStorage.setItem('navix.mig1','1')}catch(e){}
+try{const _c=JSON.parse(localStorage.getItem('navix.cfg')||'{}');if(_c&&typeof _c==='object')for(const k in _c){if(k in DEF&&DEF[k]!==null&&_c[k]!==null&&typeof DEF[k]!==typeof _c[k])delete _c[k]}cfg={...DEF,..._c};if(cfg.car===true)cfg.car=null;if(cfg.voice===false&&!localStorage.getItem('navix.mig1')){cfg.guide='off'}localStorage.setItem('navix.mig1','1')}catch(e){}
 function save(){try{localStorage.setItem('navix.cfg',JSON.stringify(cfg))}catch(e){}}
 const t=k=>S[cfg.lang][k]??S.ar[k]??k;
 function isDay(){const h=new Date().getHours();return h>=6&&h<18}
@@ -1902,11 +1904,15 @@ addEventListener('online',()=>toast(t('offBack'),2000));
 function grantPerm(allow){Sound.unlock();Voice.unlock();cfg.locAllowed=!!allow;if(allow)startWatch();setSetting('perm',true);document.getElementById('perm').classList.remove('on')}
 document.addEventListener('pointerdown',()=>Sound.unlock(),{once:true});
 const APP=document.getElementById('app');APP.addEventListener('scroll',()=>{if(APP.scrollTop||APP.scrollLeft){APP.scrollTop=0;APP.scrollLeft=0}});
-Voice.init();
-buildSP();
-applyAll();
-if(cfg.locAllowed)startWatch();
-initReal();
+function bootStep(f,name){try{f()}catch(e){console.error('boot '+name,e);window.__nxErr&&window.__nxErr.push(name+': '+e.message)}}
+bootStep(()=>Voice.init(),'voice');
+bootStep(()=>buildSP(),'settings');
+bootStep(()=>applyAll(),'apply');
+if(window.__nxErr&&window.__nxErr.some(x=>/^apply/.test(x))){cfg={...DEF,perm:cfg.perm,locAllowed:cfg.locAllowed,places:cfg.places};bootStep(()=>applyAll(),'apply2')}
+bootStep(()=>{if(cfg.locAllowed)startWatch()},'gps');
+bootStep(()=>initReal(),'map');
+window.__nxReady=true;try{sessionStorage.removeItem('nx.rescue')}catch(e){}
+addEventListener('online',()=>{if(!REAL.ok&&cfg.mapSource==='real'&&!isFileProto()){REAL.p=null;bootStep(()=>initReal(),'map-retry')}});
 setInterval(()=>{if(cfg.theme==='auto'){const th=resolvedTheme();if(document.getElementById('app').dataset.theme!==th)applyAll()}},60000);
 setTimeout(()=>{document.getElementById('splash').classList.add('out');if(!cfg.perm)document.getElementById('perm').classList.add('on');setTimeout(()=>document.getElementById('splash').style.display='none',500)},1500);
 
