@@ -1,5 +1,23 @@
 [
   {
+    "version": "2.2",
+    "apk": 2,
+    "notes": {
+      "ar": [
+        "تحسينات أمان: التطبيق يقبل بس المصادر الموثوقة للخرائط والبحث",
+        "فتح تليكرام صار أضمن عند الإبلاغ عن مشكلة",
+        "الروابط القديمة للتطبيق تفتح آخر نسخة مباشرة",
+        "تنظيف النسخ القديمة المحفوظة بالجهاز حتى يوفر مساحة"
+      ],
+      "en": [
+        "Security: the app only talks to trusted map and search services",
+        "More reliable Telegram opening for reports",
+        "Old app links now open the latest version",
+        "Old saved copies are cleaned up to save space"
+      ]
+    }
+  },
+  {
     "version": "2.1",
     "apk": 2,
     "notes": {
