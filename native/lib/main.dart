@@ -35,7 +35,7 @@ class Pal {
 }
 
 const kBaghdad = LatLng(33.3152, 44.3661);
-const kVersion = '3.1';
+const kVersion = '3.2';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -99,7 +99,7 @@ class ShellState extends State<Shell> {
   double along = 0;
   final said = <String>{};
   DateTime offSince = DateTime.fromMillisecondsSinceEpoch(0), lastReroute = DateTime.fromMillisecondsSinceEpoch(0);
-  bool rerouting = false, following = true;
+  bool rerouting = false, following = true, showPuck = true, camBusy = false, carBusy = false;
   Timer? simTimer;
   double lineAt = -99;
   final hud = ValueNotifier(const DriveHud());
@@ -331,6 +331,8 @@ class ShellState extends State<Shell> {
     speaker.say('لنبدأ. بعد ${distText(first.along)}، ${stepText(first)}', urgent: true);
     if (sim) {
       await map?.updateMyLocationTrackingMode(MyLocationTrackingMode.none);
+      following = true;
+      setState(() => showPuck = false); // the real GPS dot would only confuse the simulation
       var v = 0.0, d = 0.0, bearing = brg(r.line.at(0), r.line.at(20));
       var last = DateTime.now();
       simTimer = Timer.periodic(const Duration(milliseconds: 33), (_) {
@@ -340,9 +342,16 @@ class ShellState extends State<Shell> {
         d = math.min(r.line.length, d + v * dt * 2); // twice real speed
         final p = r.line.at(d), ahead = r.line.at(math.min(r.line.length, d + 18));
         bearing = (bearing + angDiff(bearing, brg(p, ahead)) * math.min(1.0, dt * 4) + 360) % 360;
-        map?.setGeoJsonSource('nx-car', _point(p, bearing));
-        if (following) map?.moveCamera(CameraUpdate.newCameraPosition(CameraPosition(target: p, zoom: 17, bearing: bearing, tilt: 55)));
-        _drive(p, v * 2, bearing, simAlong: d);
+        // never queue map commands: skip a frame if the previous one is still being drawn
+        if (!carBusy) {
+          carBusy = true;
+          map?.setGeoJsonSource('nx-car', _point(p, bearing)).whenComplete(() => carBusy = false);
+        }
+        if (following && !camBusy) {
+          camBusy = true;
+          map?.moveCamera(CameraUpdate.newCameraPosition(CameraPosition(target: p, zoom: 17, bearing: bearing, tilt: 55))).whenComplete(() => camBusy = false);
+        }
+        _drive(p, v, bearing, simAlong: d);
       });
     } else {
       await map?.animateCamera(CameraUpdate.newCameraPosition(CameraPosition(target: me!, zoom: 17, tilt: 55, bearing: myCourse ?? 0)));
@@ -428,6 +437,7 @@ class ShellState extends State<Shell> {
     map?.setGeoJsonSource('nx-car', _point(null, 0));
     map?.updateMyLocationTrackingMode(MyLocationTrackingMode.none);
     setState(() {
+      showPuck = true;
       mode = Mode.browse;
       route = null;
       routes = [];
@@ -517,7 +527,7 @@ class ShellState extends State<Shell> {
               initialCameraPosition: CameraPosition(target: me ?? kBaghdad, zoom: 14.5),
               onMapCreated: (c) => map = c,
               onStyleLoadedCallback: _onStyle,
-              myLocationEnabled: true,
+              myLocationEnabled: showPuck,
               myLocationRenderMode: MyLocationRenderMode.gps,
               compassEnabled: true,
               compassViewPosition: CompassViewPosition.topLeft,
