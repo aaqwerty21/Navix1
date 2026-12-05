@@ -3,7 +3,7 @@
 //   (a slow or stuck connection must never leave the app on a blank screen).
 // - Map library (unpkg): served from cache, refreshed in the background.
 // - Map tiles are cached by the page itself (cache "nx-map-v1"), never deleted here.
-const SHELL = 'navix-shell-v3', LIB = 'nx-lib', KEEP = [SHELL, LIB, 'nx-map-v1'];
+const SHELL = 'navix-shell-v4', LIB = 'nx-lib', KEEP = [SHELL, LIB, 'nx-map-v1'];
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -63,5 +63,16 @@ self.addEventListener('fetch', e => {
   }
 
   if (u.origin !== location.origin) return;
+  if (u.searchParams.has('nxu') || u.pathname.endsWith('version.json')) {
+    // explicit update: always wait for the network, then refresh the saved copy
+    e.respondWith(fetch(req, { cache: 'reload' }).then(r => {
+      if (r.ok && !u.pathname.endsWith('version.json')) {
+        const cp = r.clone();
+        caches.open(SHELL).then(c => Promise.all([c.put('./index.html', cp.clone()), c.put('./', cp)]));
+      }
+      return r;
+    }).catch(() => shell(req)));
+    return;
+  }
   e.respondWith(shell(req));
 });
