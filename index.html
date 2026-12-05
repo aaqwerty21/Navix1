@@ -89,6 +89,18 @@ html.fs .screen{padding-top:calc(var(--sat) + 22px)}
 .search .mic{margin-inline-start:auto;width:38px;height:38px;border-radius:50%;background:var(--sel);display:grid;place-items:center;color:var(--accent)}
 .mapcard{position:relative;height:236px;margin-top:16px;overflow:hidden;border-radius:22px;border:1px solid var(--glass-b);box-shadow:var(--shadow);background:var(--sky)}
 .govrow{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--glass-b)}
+.carstage{position:relative;height:210px;margin:6px 0 14px;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 120%,#1b2a4f,#0a0f1d 70%);border:1px solid var(--glass-b)}
+.carroad{position:absolute;left:50%;top:-10px;bottom:-10px;width:120px;transform:translateX(-50%);background:#20242d;border-left:3px solid #3a4150;border-right:3px solid #3a4150}
+.carroad:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;transform:translateX(-50%);background:repeating-linear-gradient(#e5e7eb 0 18px,transparent 18px 36px);animation:carroad 1.1s linear infinite}
+@keyframes carroad{to{background-position:0 36px}}
+.carprev{position:absolute;inset:0;display:grid;place-items:center}
+.cargrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.carpick{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:16px;background:var(--glass);border:2px solid transparent;color:var(--text);font-size:12px;font-weight:700}
+.carpick.on{border-color:var(--accent);background:rgba(0,229,255,.08)}
+.colrow{display:flex;flex-wrap:wrap;gap:12px}
+.colpick{width:38px;height:38px;border-radius:50%;border:3px solid var(--glass-b);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.colpick.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,229,255,.35)}
+.mecar svg{display:block}
 .govme{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(0,229,255,.15);color:var(--accent);vertical-align:middle}
 .govrow:first-child{border-top:0}
 .govrow.busy{background:linear-gradient(90deg,rgba(0,229,255,.06),transparent);margin:0 -14px;padding:12px 14px}
@@ -187,7 +199,7 @@ html.fs .alert{top:calc(var(--sat) + 166px)}
 .zoomfab{position:absolute;top:50%;transform:translateY(-50%);inset-inline-start:12px;display:none;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow);border:1px solid var(--glass-b);z-index:5}
 .zoomfab button{width:48px;height:48px;font-size:26px;font-weight:700;color:var(--text);display:grid;place-items:center}
 .zoomfab button+button{border-top:1px solid var(--glass-b)}
-.recenter{position:absolute;bottom:calc(var(--sab) + 118px);left:50%;transform:translateX(-50%);display:none;padding:12px 18px;border-radius:24px;background:#2F7BFF;color:#fff;font-weight:800;font-size:14px;box-shadow:var(--shadow);z-index:6}
+.recenter{position:absolute;bottom:calc(var(--sab) + 172px);left:50%;transform:translateX(-50%);display:none;padding:12px 18px;border-radius:24px;background:#2F7BFF;color:#fff;font-weight:800;font-size:14px;box-shadow:var(--shadow);z-index:6}
 #rmap.maplibregl-map{touch-action:none}
 .fabs{position:absolute;bottom:calc(var(--sab) + 118px);inset-inline-end:12px;display:flex;flex-direction:column;gap:10px;z-index:5}
 .fab{width:52px;height:52px;border-radius:50%;background:var(--surface);display:grid;place-items:center;box-shadow:var(--shadow);border:1px solid var(--glass-b);font-weight:900;font-size:14px}
@@ -546,7 +558,7 @@ ar:{permTitle:'Navix يحتاج موقعك',perm1:'لحساب المسار وا�
  simulate:'▶ محاكاة الرحلة على هذا المسار',routesN:'مسارات',turnsN:'منعطفات',via:'عبر {s}',whyFastR:'لماذا؟ أقل وقت حسب الطرق',whyShortR:'لماذا؟ أقصر مسافة وأقل وقود',whySafeR:'لماذا؟ منعطفات أقل وقيادة أهدأ',whyAltR:'مسار بديل',altR:'بديل',
  saveHome:'احفظه كبيت',saveWork:'احفظه كعمل',homeSaved:'تم حفظ البيت',workSaved:'تم حفظ العمل',setPlace:'ما حددت هذا المكان بعد. ابحث عنه، وبشاشة المسارات دوس "احفظه كبيت" أو "احفظه كعمل"',
  gpsNoneSim:'ما وصلني موقعك من GPS، راح أشغّل محاكاة على المسار',simX:'محاكاة ×{n}',gpsLive:'GPS مباشر',reroute:'خرجت عن المسار، جارٍ حساب مسار جديد',recenter:'◎ رجوع للمسار',rerouted:'تم تحديث المسار',signalAhead:'🚦 إشارة ضوئية بعد {d}',arrivedR:'{t} دقيقة · {k}',
- mapSource:'مصدر الخريطة',offline:'خرائط بدون إنترنت',offHow:'الخريطة تنحفظ وحدها للأماكن اللي تمر بيها. ونزّل منطقة كاملة حتى تشوف الخريطة وتكمل رحلتك إذا انقطع النت.',offNote:'بدون إنترنت تشتغل: الخريطة المنزّلة، ومكانك، والرحلة اللي بديتها. البحث وحساب مسار جديد يحتاجن إنترنت.',offRadius:'المساحة حولك',offEst:'تقريباً',offDl:'📥 نزّل المنطقة حولي',offDlDest:'📥 نزّل منطقة الوجهة',offCancel:'إيقاف التنزيل',offSaved:'المناطق المنزّلة',offNone:'ما نزّلت أي منطقة بعد',offUsed:'المساحة المستخدمة',offDone:'تم تنزيل الخريطة ✓',offFail:'التنزيل توقف، تأكد من الإنترنت وحاول مرة ثانية',offNeedNet:'تحتاج إنترنت حتى تنزّل الخريطة',offNeedHttps:'تنزيل الخرائط يشتغل من رابط https أو من تطبيق APK',offDel:'حذف',offDeleted:'انحذفت المنطقة',offCleared:'انمسحت كل الخرائط',offClear:'مسح كل الخرائط المحفوظة',offNow:'أنت بدون إنترنت، Navix يستخدم الخرائط المحفوظة',offBack:'رجع الإنترنت ✓',offArea:'منطقة',offTiles:'قطعة',offHowGov:'نزّل محافظة كاملة حتى تشتغل الخريطة بيها بدون إنترنت. الخريطة هم تنحفظ وحدها للأماكن اللي تمر بيها.',offGet:'تنزيل',offStopB:'إيقاف',offYourGov:'محافظتك',offPrep:'جاري تجهيز حدود المحافظة…',offBusy:'انتظر يخلص التنزيل الحالي',offStopped:'توقف التنزيل، تكدر تكمله بعدين من نفس المكان',offOldAreas:'مناطق منزّلة سابقاً',offKeepOpen:'خلي التطبيق مفتوح أثناء التنزيل. المحافظات الكبيرة مثل الأنبار ونينوى تاخذ وقت، وإذا انقطع التنزيل يكمل من مكانه.',srcReal:'حقيقية',srcDemo:'تجريبية',srcRealS:'خرائط OpenStreetMap ومسارات حقيقية، تحتاج إنترنت',satSoon:'القمر الصناعي يحتاج مزوّد مدفوع، قريباً. استخدمت الخريطة القياسية',
+ mapSource:'مصدر الخريطة',locDenied:'الموقع مرفوض. فعّله من إعدادات المتصفح (رمز القفل جنب الرابط) ثم الأذونات ثم الموقع',carLook:'شكل المركبة',carShape:'الشكل',carColor:'اللون',carSize:'الحجم',sizeS:'صغير',sizeM:'وسط',sizeL:'كبير',homeCar:'المركبة بالشاشة الرئيسية',homeCarS:'تبين مركبتك بدل النقطة الزرقاء',iconSuv:'جيب',iconPickup:'بيكب',iconTaxi:'تاكسي',iconSport:'رياضية',iconMoto:'دراجة',iconTruck:'شاحنة',cBlue:'أزرق',cWhite:'أبيض',cBlack:'أسود',cSilver:'فضي',cRed:'أحمر',cYellow:'أصفر',cGreen:'أخضر',cPurple:'بنفسجي',cOrange:'برتقالي',offline:'خرائط بدون إنترنت',offHow:'الخريطة تنحفظ وحدها للأماكن اللي تمر بيها. ونزّل منطقة كاملة حتى تشوف الخريطة وتكمل رحلتك إذا انقطع النت.',offNote:'بدون إنترنت تشتغل: الخريطة المنزّلة، ومكانك، والرحلة اللي بديتها. البحث وحساب مسار جديد يحتاجن إنترنت.',offRadius:'المساحة حولك',offEst:'تقريباً',offDl:'📥 نزّل المنطقة حولي',offDlDest:'📥 نزّل منطقة الوجهة',offCancel:'إيقاف التنزيل',offSaved:'المناطق المنزّلة',offNone:'ما نزّلت أي منطقة بعد',offUsed:'المساحة المستخدمة',offDone:'تم تنزيل الخريطة ✓',offFail:'التنزيل توقف، تأكد من الإنترنت وحاول مرة ثانية',offNeedNet:'تحتاج إنترنت حتى تنزّل الخريطة',offNeedHttps:'تنزيل الخرائط يشتغل من رابط https أو من تطبيق APK',offDel:'حذف',offDeleted:'انحذفت المنطقة',offCleared:'انمسحت كل الخرائط',offClear:'مسح كل الخرائط المحفوظة',offNow:'أنت بدون إنترنت، Navix يستخدم الخرائط المحفوظة',offBack:'رجع الإنترنت ✓',offArea:'منطقة',offTiles:'قطعة',offHowGov:'نزّل محافظة كاملة حتى تشتغل الخريطة بيها بدون إنترنت. الخريطة هم تنحفظ وحدها للأماكن اللي تمر بيها.',offGet:'تنزيل',offStopB:'إيقاف',offYourGov:'محافظتك',offPrep:'جاري تجهيز حدود المحافظة…',offBusy:'انتظر يخلص التنزيل الحالي',offStopped:'توقف التنزيل، تكدر تكمله بعدين من نفس المكان',offOldAreas:'مناطق منزّلة سابقاً',offKeepOpen:'خلي التطبيق مفتوح أثناء التنزيل. المحافظات الكبيرة مثل الأنبار ونينوى تاخذ وقت، وإذا انقطع التنزيل يكمل من مكانه.',srcReal:'حقيقية',srcDemo:'تجريبية',srcRealS:'خرائط OpenStreetMap ومسارات حقيقية، تحتاج إنترنت',satSoon:'القمر الصناعي يحتاج مزوّد مدفوع، قريباً. استخدمت الخريطة القياسية',
 drivePrefs:'تفضيلات القيادة',accountSec:'الحساب',pGeneral:'عام',pMap:'عرض الخريطة',pSound:'الأصوات والإرشاد',pNav:'الملاحة والمسارات',pVehicle:'تفاصيل المركبة',pAlerts:'التنبيهات والتحذيرات',pSafety:'السلامة',pNotif:'الإشعارات',pAbout:'حول Navix',
  units:'وحدة المسافات',unitKm:'كيلومتر',unitMi:'ميل',clockFmt:'صيغة الوقت',h24:'24 ساعة',h12:'12 ساعة',keepAwake:'منع قفل الشاشة أثناء القيادة',keepAwakeS:'الشاشة تبقى شغالة طول الرحلة',privacyMode:'إخفاء الطابع الشخصي',privacyModeS:'إخفاء اسمك داخل التطبيق',driverHidden:'سائق',
  appearance:'المظهر',nightSafeAuto:'الليل الآمن تلقائياً',nightSafeAutoS:'بعد الغروب تتحول الخريطة لنمط الليل الآمن',mapViewMode:'طريقة عرض الخريطة',northUp:'الشمال دائماً للأعلى',northUpS:'الخريطة ثابتة والسهم هو اللي يلف',autoZoom:'تقريب تلقائي',autoZoomS:'يبعّد الخريطة كلما زادت سرعتك',carIcon:'أيقونة السيارة',iconArrow:'سهم',iconCar:'سيارة',iconPuck:'نقطة',
@@ -604,7 +616,7 @@ en:{permTitle:'Navix needs your location',perm1:'To calculate routes and guide y
  simulate:'▶ Simulate this route',routesN:'routes',turnsN:'turns',via:'via {s}',whyFastR:'Why? Least time on these roads',whyShortR:'Why? Shortest distance, less fuel',whySafeR:'Why? Fewer turns, calmer drive',whyAltR:'Alternative route',altR:'Alternative',
  saveHome:'Save as home',saveWork:'Save as work',homeSaved:'Home saved',workSaved:'Work saved',setPlace:'Not set yet. Search for it, then tap "Save as home" or "Save as work" on the routes screen',
  gpsNoneSim:'No GPS fix yet, starting a simulation on the route',simX:'Simulation ×{n}',gpsLive:'Live GPS',reroute:'You left the route, recalculating',recenter:'◎ Re-center',rerouted:'Route updated',signalAhead:'🚦 Traffic light in {d}',arrivedR:'{t} min · {k}',
- mapSource:'Map source',offline:'Offline maps',offHow:'Maps are saved automatically for places you pass. Download a whole area to keep seeing the map and continue your trip without internet.',offNote:'Offline you still have: downloaded maps, your location and the trip you already started. Search and new routes need internet.',offRadius:'Area around you',offEst:'about',offDl:'📥 Download area around me',offDlDest:'📥 Download destination area',offCancel:'Stop download',offSaved:'Downloaded areas',offNone:'No areas downloaded yet',offUsed:'Storage used',offDone:'Map downloaded ✓',offFail:'Download stopped. Check the internet and try again',offNeedNet:'You need internet to download maps',offNeedHttps:'Map downloads work from the https link or the APK app',offDel:'Delete',offDeleted:'Area deleted',offCleared:'All maps cleared',offClear:'Clear all saved maps',offNow:'You are offline, Navix is using saved maps',offBack:'Back online ✓',offArea:'Area',offTiles:'tiles',offHowGov:'Download a whole governorate so the map works there without internet. Places you pass are also saved automatically.',offGet:'Download',offStopB:'Stop',offYourGov:'Yours',offPrep:'Preparing governorate borders…',offBusy:'Wait for the current download to finish',offStopped:'Download stopped. You can resume it later',offOldAreas:'Previously downloaded areas',offKeepOpen:'Keep the app open while downloading. Large governorates like Anbar and Nineveh take a while; an interrupted download resumes where it stopped.',srcReal:'Real',srcDemo:'Demo',srcRealS:'OpenStreetMap maps and real routes; needs internet',satSoon:'Satellite needs a paid provider, coming later. Using the standard map',
+ mapSource:'Map source',locDenied:'Location is blocked. Allow it in the browser settings (lock icon next to the address) > Permissions > Location',carLook:'Vehicle look',carShape:'Shape',carColor:'Color',carSize:'Size',sizeS:'Small',sizeM:'Medium',sizeL:'Large',homeCar:'Vehicle on home map',homeCarS:'Show your vehicle instead of the blue dot',iconSuv:'SUV',iconPickup:'Pickup',iconTaxi:'Taxi',iconSport:'Sport',iconMoto:'Motorbike',iconTruck:'Truck',cBlue:'Blue',cWhite:'White',cBlack:'Black',cSilver:'Silver',cRed:'Red',cYellow:'Yellow',cGreen:'Green',cPurple:'Purple',cOrange:'Orange',offline:'Offline maps',offHow:'Maps are saved automatically for places you pass. Download a whole area to keep seeing the map and continue your trip without internet.',offNote:'Offline you still have: downloaded maps, your location and the trip you already started. Search and new routes need internet.',offRadius:'Area around you',offEst:'about',offDl:'📥 Download area around me',offDlDest:'📥 Download destination area',offCancel:'Stop download',offSaved:'Downloaded areas',offNone:'No areas downloaded yet',offUsed:'Storage used',offDone:'Map downloaded ✓',offFail:'Download stopped. Check the internet and try again',offNeedNet:'You need internet to download maps',offNeedHttps:'Map downloads work from the https link or the APK app',offDel:'Delete',offDeleted:'Area deleted',offCleared:'All maps cleared',offClear:'Clear all saved maps',offNow:'You are offline, Navix is using saved maps',offBack:'Back online ✓',offArea:'Area',offTiles:'tiles',offHowGov:'Download a whole governorate so the map works there without internet. Places you pass are also saved automatically.',offGet:'Download',offStopB:'Stop',offYourGov:'Yours',offPrep:'Preparing governorate borders…',offBusy:'Wait for the current download to finish',offStopped:'Download stopped. You can resume it later',offOldAreas:'Previously downloaded areas',offKeepOpen:'Keep the app open while downloading. Large governorates like Anbar and Nineveh take a while; an interrupted download resumes where it stopped.',srcReal:'Real',srcDemo:'Demo',srcRealS:'OpenStreetMap maps and real routes; needs internet',satSoon:'Satellite needs a paid provider, coming later. Using the standard map',
 drivePrefs:'Driving preferences',accountSec:'Account',pGeneral:'General',pMap:'Map display',pSound:'Sound & voice',pNav:'Navigation & routes',pVehicle:'Vehicle details',pAlerts:'Alerts & warnings',pSafety:'Safety',pNotif:'Notifications',pAbout:'About Navix',
  units:'Distance units',unitKm:'Kilometers',unitMi:'Miles',clockFmt:'Time format',h24:'24-hour',h12:'12-hour',keepAwake:'Keep screen on while driving',keepAwakeS:'The screen stays on for the whole trip',privacyMode:'Hide personal details',privacyModeS:'Hide your name inside the app',driverHidden:'Driver',
  appearance:'Appearance',nightSafeAuto:'Night safety automatically',nightSafeAutoS:'After sunset the map switches to night safety style',mapViewMode:'Map view',northUp:'North always up',northUpS:'The map stays still and the arrow turns',autoZoom:'Auto zoom',autoZoomS:'Zooms out as your speed increases',carIcon:'Car icon',iconArrow:'Arrow',iconCar:'Car',iconPuck:'Dot',
@@ -652,7 +664,7 @@ layers:'Map layers',showCams:'Speed cameras',showLights:'Traffic lights',showLim
 const fmt=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]??'');
 
 /* ================= Settings ================= */
-const DEF={mapSource:'real',locAllowed:false,places:{},units:'km',clock:'24',keepAwake:true,privacyMode:false,nightSafeAuto:false,northUp:false,autoZoom:true,carIcon:'arrow',showTraffic:true,showPOI:true,showNames:true,guide:'normal',vol:1,inputLang:'',voiceReport:true,prefRoute:'fast',unpaved:true,uturns:false,autoReroute:true,altRoutes:true,vType:'private',fuelType:'regular',aCams:true,aAcc:true,aPot:true,aEms:true,aLights:true,speedWarn:'0',crashDetect:false,shareData:true,saveHistory:true,nTrips:true,nTraffic:true,nCommunity:false,nWeather:true,voiceURI:'',rate:0,showCams:true,showLights:true,showLimits:true,theme:'dark',view:'2d',style:'standard',autoTilt:true,voice:true,chime:true,alertsVoice:true,tolls:false,highways:false,lang:'ar',sos:false,fatigue:true,profile:'pSafe',perm:false,car:null};
+const DEF={mapSource:'real',locAllowed:false,places:{},units:'km',clock:'24',keepAwake:true,privacyMode:false,nightSafeAuto:false,northUp:false,autoZoom:true,carIcon:'arrow',carColor:'#2F7BFF',carSize:'m',homeCar:true,showTraffic:true,showPOI:true,showNames:true,guide:'normal',vol:1,inputLang:'',voiceReport:true,prefRoute:'fast',unpaved:true,uturns:false,autoReroute:true,altRoutes:true,vType:'private',fuelType:'regular',aCams:true,aAcc:true,aPot:true,aEms:true,aLights:true,speedWarn:'0',crashDetect:false,shareData:true,saveHistory:true,nTrips:true,nTraffic:true,nCommunity:false,nWeather:true,voiceURI:'',rate:0,showCams:true,showLights:true,showLimits:true,theme:'dark',view:'2d',style:'standard',autoTilt:true,voice:true,chime:true,alertsVoice:true,tolls:false,highways:false,lang:'ar',sos:false,fatigue:true,profile:'pSafe',perm:false,car:null};
 let cfg={...DEF};
 try{cfg={...DEF,...JSON.parse(localStorage.getItem('navix.cfg')||'{}')};if(cfg.car===true)cfg.car=null;if(cfg.voice===false&&!localStorage.getItem('navix.mig1')){cfg.guide='off'}localStorage.setItem('navix.mig1','1')}catch(e){}
 function save(){try{localStorage.setItem('navix.cfg',JSON.stringify(cfg))}catch(e){}}
@@ -722,7 +734,7 @@ function renderVoiceStatus(){const el=document.getElementById('vstat'),sel=docum
   if(!Voice.loaded){el.textContent=t('vLoading');}
   const v=Voice.pick(),vs=Voice.list();
   el.textContent=v?t('vUsing')+v.name+' ('+v.lang+')':(Voice.loaded?t('vNoneDevice'):t('vLoading'));
-  sel.innerHTML=`<option value="">${t('vAuto')}</option>`+vs.map(x=>`<option value="${x.voiceURI.replace(/"/g,'&quot;')}" ${cfg.voiceURI===x.voiceURI?'selected':''}>${x.name} (${x.lang})${x.localService?'':' · online'}</option>`).join('');
+  sel.innerHTML=`<option value="">${t('vAuto')}</option>`+vs.map(x=>`<option value="${x.voiceURI.replace(/"/g,'&quot;')}" ${cfg.voiceURI===x.voiceURI?'selected':''}>${esc(x.name)} (${esc(x.lang)})${x.localService?'':' · online'}</option>`).join('');
   sel.style.display=vs.length?'block':'none';
   help.style.display=(Voice.loaded&&!vs.length)?'block':'none';help.textContent=t('vHelp_'+platform());}
 function testVoice(){Sound.unlock();Voice.unlock();Sound.ding();const before=Voice.lastOk;
@@ -857,7 +869,7 @@ function seg(id,opts,cur,onPick){
 const SP={
  main:{t:'settings',g:[
   {it:[{lk:'general',ic:'⚙️',c:'#64748B'},{lk:'map',ic:'🗺️',c:'#16A34A'},{lk:'offline',ic:'📥',c:'#059669'},{lk:'sound',ic:'🔊',c:'#0284C7'}]},
-  {h:'drivePrefs',it:[{lk:'nav',ic:'🧭',c:'#2563EB'},{lk:'vehicle',ic:'🚗',c:'#0D9488'},{lk:'alerts',ic:'⚠️',c:'#D97706'},{lk:'safety',ic:'🛡️',c:'#DC2626'},{lk:'style',ic:'⚡',c:'#7C3AED'}]},
+  {h:'drivePrefs',it:[{lk:'nav',ic:'🧭',c:'#2563EB'},{lk:'carLook',ic:'🚘',c:'#2563EB'},{lk:'vehicle',ic:'🚗',c:'#0D9488'},{lk:'alerts',ic:'⚠️',c:'#D97706'},{lk:'safety',ic:'🛡️',c:'#DC2626'},{lk:'style',ic:'⚡',c:'#7C3AED'}]},
   {h:'accountSec',it:[{lk:'privacy',ic:'🔒',c:'#475569'},{lk:'notif',ic:'🔔',c:'#DB2777'},{lk:'about',ic:'ℹ️',c:'#4F46E5'}]}]},
  general:{t:'pGeneral',g:[
   {it:[{seg:'lang',l:'language',o:[['ar','@العربية'],['en','@English']]},{seg:'units',l:'units',o:[['km','unitKm'],['mi','unitMi']]},{seg:'clock',l:'clockFmt',o:[['24','h24'],['12','h12']]}]},
@@ -866,8 +878,9 @@ const SP={
   {it:[{preview:1}]},
   {it:[{seg:'mapSource',l:'mapSource',o:[['real','srcReal'],['demo','srcDemo']]},{info:'srcRealS'}]},
   {h:'appearance',it:[{seg:'theme',l:'theme',o:[['dark','dark'],['auto','auto'],['light','light']]},{seg:'style',l:'mapStyle',o:[['standard','standard'],['satellite','satellite'],['safety','nightSafe']]},{tg:'nightSafeAuto',s:'nightSafeAutoS'}]},
-  {h:'mapViewMode',it:[{seg:'view',l:'mapViewMode',o:[['3d','@3D'],['2d','@2D']]},{tg:'autoTilt',s:'autoTiltS'},{tg:'northUp',s:'northUpS'},{tg:'autoZoom',s:'autoZoomS'},{seg:'carIcon',l:'carIcon',o:[['arrow','iconArrow'],['car','iconCar'],['puck','iconPuck']]}]},
+  {h:'mapViewMode',it:[{seg:'view',l:'mapViewMode',o:[['3d','@3D'],['2d','@2D']]},{tg:'autoTilt',s:'autoTiltS'},{tg:'northUp',s:'northUpS'},{tg:'autoZoom',s:'autoZoomS'},{lk:'carLook',ic:'🚘',c:'#2563EB'}]},
   {it:[{lk:'layers',ic:'🧩',c:'#0891B2'}]}]},
+ carLook:{t:'carLook',g:[{it:[{carlook:1}]}]},
  offline:{t:'offline',g:[{it:[{offline:1}]}]},
  layers:{t:'layers',g:[{it:[{tg:'showCams'},{tg:'showLights'},{tg:'showLimits',s:'showLimitsS'},{tg:'showTraffic'},{tg:'showPOI'},{tg:'showNames'}]}]},
  sound:{t:'pSound',g:[
@@ -895,6 +908,7 @@ const optL=x=>x[0]==='@'?x.slice(1):t(x);
 function spVal(k){const cnt=a=>a.filter(x=>cfg[x]).length;switch(k){
   case 'general':return (cfg.lang==='ar'?'العربية':'English')+' · '+(MI()?t('mi'):t('km'));
   case 'offline':return offSummary();
+  case 'carLook':return t((CAR_SHAPES.find(x=>x[0]===cfg.carIcon)||CAR_SHAPES[0])[1]);
   case 'map':return `${cfg.view.toUpperCase()} · ${t(cfg.theme)}`;
   case 'sound':return t({normal:'gNormal',less:'gLess',alerts:'gAlerts',off:'gOff'}[cfg.guide]);
   case 'nav':return t({fast:'rFast',short:'rEco',safe:'rSafe'}[cfg.prefRoute]);
@@ -916,6 +930,7 @@ function spItem(it){
   if(it.btn)return `<button class="srowb" onclick="${it.fn}"><div class="lt" style="color:${it.danger?'var(--danger)':'var(--accent)'};font-weight:700;text-align:center">${t(it.btn)}</div></button>`;
   if(it.voice)return `<div class="vstat" id="vstat" style="padding-top:12px"></div><select id="vsel" class="vsel" aria-label="voice" onchange="cfg.voiceURI=this.value;save();renderVoiceStatus();testVoice()"></select><div class="vhelp" id="vhelp"></div>`;
   if(it.preview)return `<div class="preview"><div class="inner" id="prevInner"></div><div class="pbadge" id="pbadge"></div></div>`;
+  if(it.carlook)return '<div id="carBox"></div>';
   if(it.offline)return '<div id="offBox"></div>';
   if(it.info)return `<div class="sblock" style="font-size:13px;color:var(--muted);line-height:1.6">${t(it.info)}</div>`;
   if(it.perm){const st={loc:cfg.locAllowed?'permGranted':'permDenied',mic:'permAsk',cam:'permAsk'}[it.perm];
@@ -925,7 +940,7 @@ function spItem(it){
 function buildSP(){document.getElementById('spages').innerHTML=Object.keys(SP).map(id=>`<div class="layer spage" id="sp-${id}"><div class="sphead"><button class="back" onclick="history.back()" aria-label="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" class="bk"><path d="M9 6l6 6-6 6"/></svg></button><div class="ttl" data-t="${SP[id].t}"></div></div><div id="spb-${id}"></div></div>`).join('')}
 function spRender(id){const P=SP[id],body=document.getElementById('spb-'+id);if(!body)return;
   body.innerHTML=P.g.map(g=>`<div class="sgroup">${g.h?`<div class="shead">${t(g.h)}</div>`:''}${g.it.length===1&&g.it[0].preview?spItem(g.it[0]):`<div class="scard">${g.it.map(spItem).join('')}</div>`}</div>`).join('');
-  if(id==='map')renderPreview();if(id==='offline')renderOffline();if(id==='sound')renderVoiceStatus()}
+  if(id==='map')renderPreview();if(id==='offline')renderOffline();if(id==='carLook')renderCarLook();if(id==='sound')renderVoiceStatus()}
 function openSP(id){const depth=stack.filter(x=>x.startsWith('sp-')).length;const el=document.getElementById('sp-'+id);el.style.zIndex=85+depth;el.scrollTop=0;spRender(id);openLayer('sp-'+id)}
 function setCfg(k,v){if(k==='mapSource'&&v==='real'){cfg.mapSource='real';save();if(!REAL.ok){REAL.p=null;initReal()}}if(k==='locAllowed'){v?startWatch():stopWatch()}if(k==='style'&&v==='satellite'&&cfg.mapSource==='real'){toast(t('satSoon'),3500)}if(k==='rate')v=+v;if(k==='lang'){Voice.warned=false;cfg.voiceURI='';Voice.bad.clear()}
   if(k==='guide'&&v!=='off')cfg.prevGuide=v;cfg[k]=v;save();applyAll();
@@ -1074,7 +1089,7 @@ function layoutDrive(){
   const ICON={arrow:'<path d="M0 -21 L15 16 L0 8 L-15 16Z" fill="#fff" stroke="#2F7BFF" stroke-width="3.5" stroke-linejoin="round"/>',
     car:'<rect x="-12" y="-22" width="24" height="44" rx="9" fill="#2F7BFF" stroke="#fff" stroke-width="3"/><rect x="-8.5" y="-13" width="17" height="10" rx="3" fill="#D6E6FF"/><rect x="-8.5" y="7" width="17" height="7" rx="3" fill="#A9C8FF"/>',
     puck:'<path d="M0 -30 L9 -15 L-9 -15Z" fill="#2F7BFF" opacity=".85"/><circle r="13" fill="#2F7BFF" stroke="#fff" stroke-width="4.5"/>'};
-  document.getElementById('carMark').innerHTML=`<g transform="translate(${drv.ax} ${drv.ay})"><circle r="34" fill="#2F7BFF" opacity=".16"/><g id="carRot">${ICON[cfg.carIcon]||ICON.arrow}</g></g>`;
+  {const C=cfg.carColor||'#2F7BFF',sc=carScale();document.getElementById('carMark').innerHTML=`<g transform="translate(${drv.ax} ${drv.ay}) scale(${sc})"><circle r="34" fill="${C}" opacity=".16"/><g id="carRot">${carShape(cfg.carIcon,C)}</g></g>`}
   drv.cr=document.getElementById('carRot');
 }
 async function keepAwake(on){try{if(on&&cfg.keepAwake&&'wakeLock'in navigator)drv.lock=await navigator.wakeLock.request('screen');else if(drv&&drv.lock){drv.lock.release();drv.lock=null}}catch(e){}}
@@ -1352,6 +1367,7 @@ function mkMap(el,opts,onStyle){
   map._nxKey=k;map._nxOnStyle=onStyle;map._nxOk=false;
   map.once('load',()=>{map._nxOk=true;const m=el.querySelector('.mapmsg');m&&m.remove()});
   setTimeout(()=>{if(!map._nxOk&&el.isConnected&&!el.querySelector('.mapmsg')){const d=document.createElement('div');d.className='mapmsg';d.innerHTML=`<b>${t('mapNoDraw')}</b><span class="muted">${isFileProto()?t('mapNoDrawS'):t('mapNoDrawNet')}</span>`;el.appendChild(d)}},12000);
+  map.on('styleimagemissing',e=>{try{if(e&&e.id&&!map.hasImage(e.id))map.addImage(e.id,{width:1,height:1,data:new Uint8Array(4)})}catch(x){}});
   map.on('style.load',()=>{tweakStyle(map,map._nxKey);addIcons(map);map._nxOnStyle&&map._nxOnStyle(map)});
   map.on('error',e=>{try{console.warn('map:',e&&e.error&&e.error.message)}catch(x){}
     if(!map._nxOk&&!REAL.nxcBad&&REAL.nxc&&navigator.onLine&&e&&!e.tile&&!e.sourceId){REAL.nxcBad=true;try{map.setStyle(rStyleURL(map._nxKey))}catch(x){}}});
@@ -1389,14 +1405,14 @@ function startWatch(){
   try{REAL.watch=navigator.geolocation.watchPosition(p=>{
       const c=p.coords;REAL.pos={ll:[c.longitude,c.latitude],acc:c.accuracy,speed:c.speed,heading:c.heading,t:p.timestamp||Date.now()};
       if(REAL.home&&!document.getElementById('drive').classList.contains('on')){updateHomeDot()}
-    },e=>{REAL.posErr=e.code;if(e.code===1){REAL.watch=null}},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}catch(e){}
+    },e=>{REAL.posErr=e.code;if(e.code===1){try{navigator.geolocation.clearWatch(REAL.watch)}catch(x){}REAL.watch=null;if(!REAL.warnedDeny){REAL.warnedDeny=true;toast(t('locDenied'),6000)}}},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}catch(e){}
 }
 function stopWatch(){try{if(REAL.watch!==null)navigator.geolocation.clearWatch(REAL.watch)}catch(e){}REAL.watch=null}
 function needPos(){if(!REAL.pos&&!REAL.warnedLoc){REAL.warnedLoc=true;toast(t('locFail'),4000)}}
 
 /* ---------- home map ---------- */
-function dotEl(){const d=document.createElement('div');d.className='medot';return d}
-function updateHomeDot(){if(!REAL.home)return;const ll=curPos();if(!REAL.homeDot)REAL.homeDot=new maplibregl.Marker({element:dotEl()}).setLngLat(ll).addTo(REAL.home);else REAL.homeDot.setLngLat(ll);if(!REAL.homeFree)REAL.home.easeTo({center:ll,duration:600})}
+function dotEl(){const d=document.createElement('div');d.className=cfg.homeCar?'mecar':'medot';if(cfg.homeCar)d.innerHTML=carSVG(Math.round(52*carScale()));return d}
+function updateHomeDot(){if(!REAL.home)return;const ll=curPos();if(!REAL.homeDot)REAL.homeDot=new maplibregl.Marker({element:dotEl()}).setLngLat(ll).addTo(REAL.home);else REAL.homeDot.setLngLat(ll);try{const P=REAL.pos;if(cfg.homeCar&&P&&P.heading!=null&&P.speed>1)REAL.homeDot.setRotation(P.heading)}catch(e){}if(!REAL.homeFree)REAL.home.easeTo({center:ll,duration:600})}
 function homeRecenter(){if(!REAL.home)return;REAL.homeFree=false;document.getElementById('homeLoc').style.display='none';buzz(10);REAL.home.easeTo({center:curPos(),zoom:14.6,duration:700})}
 function realHome(){
   const box=document.getElementById('homeInner');box.classList.remove('t3d');
@@ -1547,10 +1563,7 @@ function parseMax(v,hw){if(v){const n=parseFloat(v);if(!isNaN(n))return /mph/.te
 
 /* ---------- real navigation ---------- */
 let RD=null;
-const CARSVG={arrow:'<path d="M0 -21 L15 16 L0 8 L-15 16Z" fill="#fff" stroke="#2F7BFF" stroke-width="3.5" stroke-linejoin="round"/>',
-  car:'<rect x="-12" y="-22" width="24" height="44" rx="9" fill="#2F7BFF" stroke="#fff" stroke-width="3"/><rect x="-8.5" y="-13" width="17" height="10" rx="3" fill="#D6E6FF"/><rect x="-8.5" y="7" width="17" height="7" rx="3" fill="#A9C8FF"/>',
-  puck:'<path d="M0 -30 L9 -15 L-9 -15Z" fill="#2F7BFF" opacity=".85"/><circle r="13" fill="#2F7BFF" stroke="#fff" stroke-width="4.5"/>'};
-function carEl(){const d=document.createElement('div');d.className='mecar';d.innerHTML=`<svg width="64" height="64" viewBox="-32 -32 64 64"><circle r="30" fill="#2F7BFF" opacity=".16"/>${CARSVG[cfg.carIcon]||CARSVG.arrow}</svg>`;return d}
+function carEl(){const d=document.createElement('div');d.className='mecar';d.innerHTML=carSVG();return d}
 function startRealDrive(sim){
   const R=REAL.routes[state.route];if(!R)return;
   Sound.unlock();Voice.unlock();buzz([20,40,20]);
@@ -1565,7 +1578,7 @@ function startRealDrive(sim){
   document.getElementById('voiceBtn').textContent=cfg.guide!=='off'?'🔊':'🔇';document.getElementById('dvBtn').textContent=RD.view==='3d'?'2D':'3D';
   document.getElementById('safeBanner').style.display=rStyleKey()==='safety'?'block':'none';
   try{
-    if(!REAL.dm){REAL.dm=mkMap(box,{zoom:16,interactive:true,dragRotate:false,pitchWithRotate:false,touchPitch:false,keyboard:false,doubleClickZoom:true},drDraw);drvBindMap(REAL.dm)}else{restyle(REAL.dm);drDraw(REAL.dm)}
+    if(!REAL.dm){REAL.dm=mkMap(box,{zoom:16,interactive:true,clickTolerance:10,dragRotate:false,pitchWithRotate:false,touchPitch:false,keyboard:false,doubleClickZoom:true},drDraw);drvBindMap(REAL.dm)}else{restyle(REAL.dm);drDraw(REAL.dm)}
     document.getElementById('zoomFab').style.display='flex';document.getElementById('recenterBtn').style.display='none';
     if(RD.marker)RD.marker.remove();RD.marker=new maplibregl.Marker({element:carEl(),rotationAlignment:'map',pitchAlignment:'map'}).setLngLat(R.L.coords[0]).addTo(REAL.dm);
     setTimeout(()=>REAL.dm&&REAL.dm.resize(),50);
@@ -1610,7 +1623,7 @@ function drvBindMap(map){
   map.on('movestart',e=>{if(user(e)&&RD)RD.touching=true});
   map.on('dragstart',e=>{if(user(e)&&RD&&!RD.done){RD.free=true;document.getElementById('recenterBtn').style.display='block'}});
   map.on('moveend',e=>{if(!user(e)||!RD)return;RD.touching=false;
-    if(RD.free)RD.freeUntil=performance.now()+12000;
+    if(RD.free)RD.freeUntil=performance.now()+10000;
     else{const z=map.getZoom?map.getZoom():RD.zCur;RD.zOff=Math.max(-6,Math.min(3,z-RD.autoZ));RD.zCur=z}});
 }
 function drvZoom(dz){buzz(8);if(RM()&&RD&&!RD.done){RD.zOff=Math.max(-6,Math.min(3,RD.zOff+dz));return}}
@@ -1702,6 +1715,38 @@ function stopRealDrive(){if(!RD)return;document.getElementById('zoomFab').style.
   document.getElementById('rmap').style.display='none';['mapwrap','fog'].forEach(id=>document.getElementById(id).style.display='')}
 
 if('serviceWorker' in navigator&&window.isSecureContext&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+/* ================= Vehicle look */
+const CAR_COLORS=[['#2F7BFF','cBlue'],['#F8FAFC','cWhite'],['#111827','cBlack'],['#9CA3AF','cSilver'],['#DC2626','cRed'],['#FACC15','cYellow'],['#16A34A','cGreen'],['#7C3AED','cPurple'],['#EA580C','cOrange']];
+const CAR_SHAPES=[['arrow','iconArrow'],['puck','iconPuck'],['car','iconCar'],['suv','iconSuv'],['pickup','iconPickup'],['taxi','iconTaxi'],['sport','iconSport'],['moto','iconMoto'],['truck','iconTruck']];
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const m=x=>Math.max(0,Math.min(255,Math.round(f<0?x*(1+f):x+(255-x)*f)));return'#'+[m(r),m(g),m(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function carShape(k,C){const D=shade(C,-.35),L=shade(C,.35),G='#BFD7FF',GD='#6E8FC4',O=(C==='#F8FAFC'||C==='#FACC15')?'#1F2937':'#fff',T='#111';
+  const wheels=(x,y1,y2,w=4,h=8)=>[[-x,y1],[x,y1],[-x,y2],[x,y2]].map(([a,b])=>`<rect x="${a-w/2}" y="${b-h/2}" width="${w}" height="${h}" rx="1.5" fill="${T}"/>`).join('');
+  const lights=(y,x=6.5,c='#FFF6C2')=>`<rect x="${-x-2.5}" y="${y}" width="5" height="2.6" rx="1.2" fill="${c}"/><rect x="${x-2.5}" y="${y}" width="5" height="2.6" rx="1.2" fill="${c}"/>`;
+  switch(k){
+  case 'puck':return`<path d="M0 -30 L9 -15 L-9 -15Z" fill="${C}" opacity=".9"/><circle r="13" fill="${C}" stroke="${O}" stroke-width="4.5"/>`;
+  case 'car':return wheels(11,-13,13)+`<rect x="-11" y="-23" width="22" height="46" rx="9" fill="${C}" stroke="${O}" stroke-width="2.4"/><path d="M-8.5 -11 Q0 -15 8.5 -11 L7.5 -4 L-7.5 -4Z" fill="${G}"/><rect x="-7.5" y="-3" width="15" height="11" rx="2.5" fill="${D}"/><path d="M-7.5 9 L7.5 9 L8 15 Q0 17 -8 15Z" fill="${GD}"/>`+lights(-22)+lights(20.2,6.5,'#FF4D4D')+`<rect x="-14" y="-8" width="3" height="3" rx="1" fill="${D}"/><rect x="11" y="-8" width="3" height="3" rx="1" fill="${D}"/>`;
+  case 'suv':return wheels(12.5,-14,14,4.5,9)+`<rect x="-12.5" y="-24" width="25" height="48" rx="6" fill="${C}" stroke="${O}" stroke-width="2.4"/><path d="M-10 -13 L10 -13 L9 -6 L-9 -6Z" fill="${G}"/><rect x="-9" y="-5" width="18" height="21" rx="2" fill="${D}"/><path d="M-6 -3 V14 M0 -3 V14 M6 -3 V14" stroke="${L}" stroke-width="1.2"/><rect x="-9" y="17" width="18" height="4" rx="1.5" fill="${GD}"/>`+lights(-23.2,7.5)+lights(21.2,7.5,'#FF4D4D');
+  case 'pickup':return wheels(12,-15,15,4.5,9)+`<rect x="-12" y="-25" width="24" height="50" rx="5" fill="${C}" stroke="${O}" stroke-width="2.4"/><path d="M-9.5 -14 L9.5 -14 L8.5 -7 L-8.5 -7Z" fill="${G}"/><rect x="-8.5" y="-6" width="17" height="7" rx="2" fill="${D}"/><rect x="-9.5" y="3" width="19" height="19" rx="1.5" fill="${D}" stroke="${L}" stroke-width="1"/><path d="M-9.5 9 H9.5 M-9.5 15 H9.5" stroke="${L}" stroke-width="1"/>`+lights(-24.2,7)+lights(22.4,7,'#FF4D4D');
+  case 'taxi':{const Y='#FACC15';return wheels(11,-13,13)+`<rect x="-11" y="-23" width="22" height="46" rx="9" fill="${Y}" stroke="#1F2937" stroke-width="2.4"/><path d="M-8.5 -11 Q0 -15 8.5 -11 L7.5 -4 L-7.5 -4Z" fill="${G}"/><rect x="-7.5" y="-3" width="15" height="11" rx="2.5" fill="${shade(Y,-.25)}"/><rect x="-5" y="0" width="10" height="4.5" rx="1" fill="#111"/><text x="0" y="3.9" font-size="3.6" font-weight="900" text-anchor="middle" fill="${Y}" font-family="Arial">TAXI</text><path d="M-7.5 9 L7.5 9 L8 15 Q0 17 -8 15Z" fill="${GD}"/><path d="M-11 -1 h3 v3 h-3z M-11 5 h3 v3 h-3z M8 2 h3 v3 h-3z" fill="#111"/>`+lights(-22)+lights(20.2,6.5,'#FF4D4D')}
+  case 'sport':return wheels(12.5,-12,13,4.5,8)+`<path d="M-8 -25 Q0 -27 8 -25 L12.5 -8 L12.5 18 Q12 23 6 24 L-6 24 Q-12 23 -12.5 18 L-12.5 -8Z" fill="${C}" stroke="${O}" stroke-width="2.4"/><path d="M-8 -8 Q0 -12 8 -8 L7 1 L-7 1Z" fill="${G}"/><rect x="-7" y="2" width="14" height="9" rx="3" fill="${D}"/><path d="M-2.2 -25 V24 M2.2 -25 V24" stroke="${O}" stroke-width="1.6" opacity=".8"/><path d="M-11 21 H11" stroke="${D}" stroke-width="2.4"/>`+lights(-22.5,7)+lights(21.5,7,'#FF4D4D');
+  case 'moto':return`<rect x="-2.6" y="-26" width="5.2" height="12" rx="2.6" fill="${T}"/><rect x="-2.6" y="14" width="5.2" height="13" rx="2.6" fill="${T}"/><path d="M-5 -15 Q0 -19 5 -15 L4.5 13 Q0 16 -4.5 13Z" fill="${C}" stroke="${O}" stroke-width="2"/><path d="M-11 -12 H11" stroke="${T}" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="0" cy="2" rx="7.5" ry="6" fill="${D}"/><circle cx="0" cy="-1" r="5" fill="${L}" stroke="${O}" stroke-width="1.6"/><circle cx="0" cy="-19" r="1.8" fill="#FFF6C2"/>`;
+  case 'truck':return wheels(12.5,-18,22,4.5,8)+wheels(12.5,12,12,4.5,8)+`<rect x="-12" y="-28" width="24" height="15" rx="4" fill="${C}" stroke="${O}" stroke-width="2.2"/><path d="M-9.5 -20 H9.5 L8.5 -15 H-8.5Z" fill="${G}"/><rect x="-13" y="-11.5" width="26" height="39" rx="2" fill="${L}" stroke="${O}" stroke-width="2.2"/><path d="M-13 -3 H13 M-13 6 H13 M-13 15 H13" stroke="${D}" stroke-width="1"/>`+lights(-27.4,7.5);
+  default:return`<path d="M0 -21 L15 16 L0 8 L-15 16Z" fill="${C==='#2F7BFF'?'#fff':C}" stroke="${C==='#2F7BFF'?'#2F7BFF':O}" stroke-width="3.5" stroke-linejoin="round"/>`}}
+const carScale=()=>({s:.82,m:1,l:1.22}[cfg.carSize]||1);
+function carSVG(px,halo=true){const C=cfg.carColor||'#2F7BFF',sc=carScale(),z=px||Math.round(64*sc);
+  return `<svg width="${z}" height="${z}" viewBox="-32 -32 64 64" style="overflow:visible">${halo?`<circle r="30" fill="${C}" opacity=".16"/>`:''}<g style="filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))">${carShape(cfg.carIcon,C)}</g></svg>`}
+function refreshCars(){try{if(RD&&RD.marker){RD.marker.getElement().innerHTML=carSVG()}}catch(e){}
+  try{if(REAL.homeDot){const el=REAL.homeDot.getElement();el.className=cfg.homeCar?'mecar':'medot';el.innerHTML=cfg.homeCar?carSVG(Math.round(52*carScale())):''}}catch(e){}
+  try{if(typeof drv!=='undefined'&&drv)layoutDrive()}catch(e){}
+  const pv=document.getElementById('carPrev');if(pv)pv.innerHTML=carSVG(150,true)}
+function renderCarLook(){const box=document.getElementById('carBox');if(!box)return;const C=cfg.carColor||'#2F7BFF';
+  box.innerHTML=`<div class="carstage"><div class="carroad"></div><div id="carPrev" class="carprev"></div></div>
+  <div class="sblock"><div class="slab">${t('carShape')}</div><div class="cargrid">${CAR_SHAPES.map(([k,l])=>`<button class="carpick${cfg.carIcon===k?' on':''}" onclick="setCar('carIcon','${k}')"><svg width="62" height="62" viewBox="-28 -29 56 58">${carShape(k,C)}</svg><span>${t(l)}</span></button>`).join('')}</div></div>
+  <div class="sblock"><div class="slab">${t('carColor')}</div><div class="colrow">${CAR_COLORS.map(([c,l])=>`<button class="colpick${C===c?' on':''}" style="background:${c}" onclick="setCar('carColor','${c}')" aria-label="${t(l)}"></button>`).join('')}</div></div>
+  <div class="sblock"><div class="slab">${t('carSize')}</div><div class="pill">${[['s','sizeS'],['m','sizeM'],['l','sizeL']].map(([k,l])=>`<button class="${(cfg.carSize||'m')===k?'on':''}" onclick="setCar('carSize','${k}')">${t(l)}</button>`).join('')}</div></div>
+  <button class="srowb" onclick="setCar('homeCar',!cfg.homeCar)"><div class="lt">${t('homeCar')}<small>${t('homeCarS')}</small></div><div class="tog ${cfg.homeCar?'on':''}"></div></button>`;
+  refreshCars()}
+function setCar(k,v){cfg[k]=v;save();buzz(8);renderCarLook();refreshCars()}
 /* ================= Offline maps */
 const NXC={name:'nx-map-v1',c:null,dl:null};
 const NX_FONTS=['Noto Sans Regular','Noto Sans Bold','Noto Sans Italic'];

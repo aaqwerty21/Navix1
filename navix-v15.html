@@ -1367,6 +1367,7 @@ function mkMap(el,opts,onStyle){
   map._nxKey=k;map._nxOnStyle=onStyle;map._nxOk=false;
   map.once('load',()=>{map._nxOk=true;const m=el.querySelector('.mapmsg');m&&m.remove()});
   setTimeout(()=>{if(!map._nxOk&&el.isConnected&&!el.querySelector('.mapmsg')){const d=document.createElement('div');d.className='mapmsg';d.innerHTML=`<b>${t('mapNoDraw')}</b><span class="muted">${isFileProto()?t('mapNoDrawS'):t('mapNoDrawNet')}</span>`;el.appendChild(d)}},12000);
+  map.on('styleimagemissing',e=>{try{if(e&&e.id&&!map.hasImage(e.id))map.addImage(e.id,{width:1,height:1,data:new Uint8Array(4)})}catch(x){}});
   map.on('style.load',()=>{tweakStyle(map,map._nxKey);addIcons(map);map._nxOnStyle&&map._nxOnStyle(map)});
   map.on('error',e=>{try{console.warn('map:',e&&e.error&&e.error.message)}catch(x){}
     if(!map._nxOk&&!REAL.nxcBad&&REAL.nxc&&navigator.onLine&&e&&!e.tile&&!e.sourceId){REAL.nxcBad=true;try{map.setStyle(rStyleURL(map._nxKey))}catch(x){}}});
