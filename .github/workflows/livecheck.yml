@@ -5,6 +5,9 @@ on:
       url:
         description: 'URL'
         default: 'https://aaqwerty21.github.io/Navix1/'
+      script:
+        description: 'Test script in tests/'
+        default: 'live_check.py'
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -14,4 +17,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install playwright && python -m playwright install --with-deps chromium
-      - run: python tests/live_check.py "${{ github.event.inputs.url }}"
+      - run: python "tests/${{ github.event.inputs.script || 'live_check.py' }}" "${{ github.event.inputs.url }}"
