@@ -372,7 +372,7 @@ input[type=range].vol{width:100%;accent-color:var(--accent);height:28px}
 .rlabel.sel{background:var(--accent);color:#fff;border-color:#fff}
 .mecar svg{display:block}
 #rmap .maplibregl-ctrl-attrib,#ovMap .maplibregl-ctrl-attrib,#homeInner .maplibregl-ctrl-attrib{font-size:10px}
-#homeInner .maplibregl-ctrl-bottom-right{bottom:auto;top:0}
+#homeInner .maplibregl-ctrl-bottom-right{bottom:2px;right:2px}
 .mapmsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center;background:var(--surface);color:var(--text);font-size:14px;z-index:4}
 .mapmsg b{font-size:16px}
 .fileWarn{display:none;margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45);font-size:13px;line-height:1.6}
@@ -1491,6 +1491,7 @@ function realHome(){
     if(!REAL.home){box.innerHTML='';REAL.home=mkMap(box,{attributionControl:false,interactive:true,dragRotate:false,pitchWithRotate:false,touchPitch:false,keyboard:false,zoom:14.6,pitch:cfg.view==='3d'?55:0},()=>{});
       try{REAL.home.touchZoomRotate&&REAL.home.touchZoomRotate.disableRotation()}catch(e){}
       try{REAL.home.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right')}catch(e){}
+      const fold=()=>document.querySelectorAll('#homeInner .maplibregl-ctrl-attrib').forEach(e=>{e.classList.remove('maplibregl-compact-show');e.removeAttribute('open')});REAL.home.once('load',()=>setTimeout(fold,300));setTimeout(fold,2500);
       REAL.home.on('dragstart',e=>{if(e&&e.originalEvent){REAL.homeFree=true;document.getElementById('homeLoc').style.display='grid'}});
       REAL.home.on('zoomstart',e=>{if(e&&e.originalEvent)document.getElementById('homeLoc').style.display='grid'});
       updateHomeDot()}
