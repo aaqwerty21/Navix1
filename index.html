@@ -372,7 +372,7 @@ input[type=range].vol{width:100%;accent-color:var(--accent);height:28px}
 .rlabel.sel{background:var(--accent);color:#fff;border-color:#fff}
 .mecar svg{display:block}
 #rmap .maplibregl-ctrl-attrib,#ovMap .maplibregl-ctrl-attrib,#homeInner .maplibregl-ctrl-attrib{font-size:10px}
-#homeInner .maplibregl-ctrl-bottom-right{bottom:auto;top:0}
+#homeInner .maplibregl-ctrl-bottom-right{bottom:2px;right:2px}
 .mapmsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center;background:var(--surface);color:var(--text);font-size:14px;z-index:4}
 .mapmsg b{font-size:16px}
 .fileWarn{display:none;margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45);font-size:13px;line-height:1.6}
@@ -437,10 +437,10 @@ input[type=range].vol{width:100%;accent-color:var(--accent);height:28px}
     <div class="mapcard" id="homeMap">
       <div class="inner" id="homeInner"></div>
       <button class="mapbtn" id="helpBtn" style="top:10px;inset-inline-end:10px;font-weight:800" onclick="openHelp()" aria-label="help">؟</button>
-      <button class="mapbtn" id="homeLoc" style="bottom:10px;inset-inline-end:10px;display:none" onclick="homeRecenter()" aria-label="my location">◎</button>
+      <button class="mapbtn" id="homeLoc" style="bottom:64px;inset-inline-end:10px;display:none" onclick="homeRecenter()" aria-label="my location">◎</button>
       <div class="viewtoggle"><button data-v="2d" onclick="setSetting('view','2d')">2D</button><button data-v="3d" onclick="setSetting('view','3d')">3D</button></div>
-      <div class="mtag" style="top:10px;inset-inline-end:10px"><span data-t="predictIn"></span><b data-t="predictVal"></b></div>
-      <div class="mtag" style="bottom:10px;inset-inline-start:10px"><span style="color:var(--warn)">●</span> <span data-t="trafficNow"></span></div>
+      <div class="mtag" style="bottom:10px;inset-inline-end:10px"><span data-t="predictIn"></span><b data-t="predictVal"></b></div>
+      <div class="mtag" style="bottom:10px;inset-inline-start:40px"><span style="color:var(--warn)">●</span> <span data-t="trafficNow"></span></div>
     </div>
     <div class="grid4">
       <button class="glass qa" onclick="openGo()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><path d="M12 3l7 18-7-4-7 4z"/></svg><span data-t="aNav"></span></button>
@@ -1488,8 +1488,10 @@ function homeRecenter(){if(!REAL.home)return;REAL.homeFree=false;document.getEle
 function realHome(){
   const box=document.getElementById('homeInner');box.classList.remove('t3d');
   try{
-    if(!REAL.home){box.innerHTML='';REAL.home=mkMap(box,{interactive:true,dragRotate:false,pitchWithRotate:false,touchPitch:false,keyboard:false,zoom:14.6,pitch:cfg.view==='3d'?55:0},()=>{});
+    if(!REAL.home){box.innerHTML='';REAL.home=mkMap(box,{attributionControl:false,interactive:true,dragRotate:false,pitchWithRotate:false,touchPitch:false,keyboard:false,zoom:14.6,pitch:cfg.view==='3d'?55:0},()=>{});
       try{REAL.home.touchZoomRotate&&REAL.home.touchZoomRotate.disableRotation()}catch(e){}
+      try{REAL.home.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right')}catch(e){}
+      const fold=()=>document.querySelectorAll('#homeInner .maplibregl-ctrl-attrib').forEach(e=>{e.classList.remove('maplibregl-compact-show');e.removeAttribute('open')});REAL.home.once('load',()=>setTimeout(fold,300));setTimeout(fold,2500);
       REAL.home.on('dragstart',e=>{if(e&&e.originalEvent){REAL.homeFree=true;document.getElementById('homeLoc').style.display='grid'}});
       REAL.home.on('zoomstart',e=>{if(e&&e.originalEvent)document.getElementById('homeLoc').style.display='grid'});
       updateHomeDot()}
@@ -1788,7 +1790,7 @@ function stopRealDrive(){if(!RD)return;document.getElementById('zoomFab').style.
 if('serviceWorker' in navigator&&window.isSecureContext&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 /* ================= Help & feedback (to the developer on Telegram) */
 const NX_VER='2.0';
-const NX_BUILD='20261205185116';
+const NX_BUILD='20261205190052';
 const DEV={name:'HUSSEIN ALI',tg:'G6_vip'};
 const HELP_KINDS=[['bug','🐞','helpBug','helpBugS'],['idea','💡','helpIdea','helpIdeaS'],['place','📍','helpPlace','helpPlaceS'],['dev','✈️','helpDev','helpDevS']];
 let helpKind='bug';
