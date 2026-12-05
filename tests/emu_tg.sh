@@ -21,9 +21,9 @@ PY
   echo "tap '$1' at $b"; [ -n "$b" ] && adb shell input tap $b
 }
 # skip the permission screen if shown
-tapText "سماح"; sleep 3
+tapText "السماح أثناء"; sleep 4
 tapText "help"; sleep 3
-grep -o 'text="[^"]\+"' ui.xml | head -40
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml ui.xml >/dev/null 2>&1; grep -o "text=\"[^\"]*\"" ui.xml | grep -E "مساعد|المطو|مشكلة" | head
 tapText "كلّم المطوّر"; sleep 6
 echo "==== focus after tap ===="
 adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" | head -4
