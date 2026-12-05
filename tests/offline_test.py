@@ -3,7 +3,7 @@ import asyncio, subprocess, time, sys
 from playwright.async_api import async_playwright
 
 PAGE = sys.argv[1] if len(sys.argv) > 1 else 'index.html'
-BAGHDAD = {'latitude': 33.3152, 'longitude': 44.3661}
+BAGHDAD = {'latitude': 35.1778, 'longitude': 45.9861}  # Halabja: small governorate for a quick full download
 
 STATE = """(()=>{const m=REAL.home;return {ok:REAL.ok,nxc:!!REAL.nxc,nxcBad:!!REAL.nxcBad,
   loaded:!!(m&&m._nxOk),feats:m&&m.queryRenderedFeatures?m.queryRenderedFeatures().length:-1,
@@ -41,12 +41,14 @@ async def main():
 
             await pg.evaluate("openSP('offline')")
             await pg.wait_for_timeout(500)
-            await pg.evaluate("offR=10;renderOffline();offDownload('here')")
+            await pg.evaluate("void offDownloadGov('halabja')")
             for i in range(240):
                 await pg.wait_for_timeout(1000)
                 if await pg.evaluate('!NXC.dl'):
                     break
-            areas = await pg.evaluate('offAreas()')
+            gov = await pg.evaluate("(()=>{const g=offGovs().halabja;return g?{n:g.n,mb:g.mb,poly:!!g.R,pts:g.R?g.R.reduce((a,r)=>a+r.length,0):0,bb:g.bb}:null})()")
+            print('GOV', gov, flush=True)
+            areas = [gov] if gov else []
             keys = await pg.evaluate("(async()=>{const c=await caches.open('nx-map-v1');return (await c.keys()).length})()")
             lib = await pg.evaluate("(async()=>{const c=await caches.open('nx-lib');return (await c.keys()).map(r=>r.url)})()")
             print('DOWNLOAD areas', areas, 'cached', keys, 'lib', lib, flush=True)
