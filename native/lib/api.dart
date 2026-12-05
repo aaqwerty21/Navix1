@@ -27,18 +27,18 @@ Future<List<Place>> searchPlaces(String q, LatLng near) async {
   return out;
 }
 
-class Step {
+class NavStep {
   final String type, modifier, name;
   final int? exit;
   final double along, dist;
   final LatLng at;
-  Step(this.type, this.modifier, this.name, this.exit, this.along, this.dist, this.at);
+  NavStep(this.type, this.modifier, this.name, this.exit, this.along, this.dist, this.at);
 }
 
 class RouteInfo {
   final RouteLine line;
   final double seconds, meters;
-  final List<Step> steps;
+  final List<NavStep> steps;
   RouteInfo(this.line, this.seconds, this.meters, this.steps);
 }
 
@@ -62,7 +62,7 @@ Future<List<RouteInfo>> fetchRoutes(LatLng a, LatLng b, {bool alts = true, doubl
 RouteInfo _parse(Map rt) {
   final coords = [for (final c in rt['geometry']['coordinates']) LatLng((c[1] as num).toDouble(), (c[0] as num).toDouble())];
   final line = RouteLine(coords);
-  final steps = <Step>[];
+  final steps = <NavStep>[];
   var along = 0.0;
   for (final leg in rt['legs']) {
     for (final s in leg['steps']) {
@@ -70,7 +70,7 @@ RouteInfo _parse(Map rt) {
       final loc = m['location'];
       final at = LatLng((loc[1] as num).toDouble(), (loc[0] as num).toDouble());
       final proj = line.project(at, hint: along).$1;
-      steps.add(Step(m['type'] ?? '', m['modifier'] ?? '', (s['name'] ?? '').toString(), m['exit'], proj, (s['distance'] as num).toDouble(), at));
+      steps.add(NavStep(m['type'] ?? '', m['modifier'] ?? '', (s['name'] ?? '').toString(), m['exit'], proj, (s['distance'] as num).toDouble(), at));
       along = proj;
     }
   }
@@ -78,7 +78,7 @@ RouteInfo _parse(Map rt) {
 }
 
 /// Arabic turn instruction.
-String stepText(Step s, {bool short = false}) {
+String stepText(NavStep s, {bool short = false}) {
   final onto = s.name.isNotEmpty && !short ? ' إلى ${s.name}' : '';
   switch (s.type) {
     case 'arrive':
@@ -109,7 +109,7 @@ String stepText(Step s, {bool short = false}) {
   }
 }
 
-String stepIcon(Step s) {
+String stepIcon(NavStep s) {
   if (s.type == 'arrive') return '🏁';
   if (s.type == 'roundabout' || s.type == 'rotary') return '⟳';
   if (s.modifier.contains('right')) return '↱';
@@ -121,4 +121,21 @@ String stepIcon(Step s) {
 String distText(double m) {
   if (m >= 1000) return '${(m / 1000).toStringAsFixed(m >= 10000 ? 0 : 1)} كم';
   return '${(m / 10).round() * 10} م';
+}
+
+/// Nearby places of one kind (fuel, parking) around [near].
+Future<List<Place>> nearby(String osmTag, LatLng near) async {
+  final u = Uri.parse('https://photon.komoot.io/api/?q=${Uri.encodeComponent(osmTag.split(':').last)}&osm_tag=$osmTag&lat=${near.latitude}&lon=${near.longitude}&limit=15&lang=default&location_bias_scale=0.9&zoom=14');
+  final r = await http.get(u, headers: ua).timeout(const Duration(seconds: 12));
+  final j = jsonDecode(utf8.decode(r.bodyBytes));
+  final out = <Place>[];
+  for (final f in (j['features'] as List? ?? [])) {
+    final p = f['properties'] ?? {}, c = f['geometry']?['coordinates'];
+    if (c == null) continue;
+    final ll = LatLng((c[1] as num).toDouble(), (c[0] as num).toDouble());
+    final name = (p['name'] ?? (osmTag.endsWith('fuel') ? 'محطة وقود' : 'موقف سيارات')).toString();
+    out.add(Place(name, [p['street'], p['district'] ?? p['city']].where((x) => x != null).join('، '), ll));
+  }
+  out.sort((a, b) => hav(near, a.ll).compareTo(hav(near, b.ll)));
+  return out;
 }
