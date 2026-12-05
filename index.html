@@ -1327,6 +1327,7 @@ function renderProfileSeg(){seg('profileSeg',[{v:'pFast',icon:'⚡',label:t('pFa
 /* ================= REAL MAPS: OpenFreeMap tiles + OSRM routing + Photon search + Overpass data ================= */
 const RCFG={
   styles:{dark:'https://tiles.openfreemap.org/styles/dark',light:'https://tiles.openfreemap.org/styles/liberty'},
+  sat:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
   lib:'https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js',css:'https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css',
   rtl:['https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js','https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.js'],
   osrm:['https://router.project-osrm.org','https://routing.openstreetmap.de/routed-car'],
@@ -1362,7 +1363,7 @@ function initReal(){
 }
 
 /* ---------- styles ---------- */
-function rStyleKey(){if(cfg.style==='safety'||(cfg.nightSafeAuto&&!isDay()&&cfg.style==='standard'))return'safety';return resolvedTheme()}
+function rStyleKey(){if(cfg.style==='satellite')return'satellite';if(cfg.style==='safety'||(cfg.nightSafeAuto&&!isDay()&&cfg.style==='standard'))return'safety';return resolvedTheme()}
 function rStyleURL(k){const u=k==='light'?RCFG.styles.light:RCFG.styles.dark;return REAL.nxc&&!REAL.nxcBad?u.replace(/^https:\/\//,'nxc://'):u}
 const routeColor=()=>({light:'#1D4ED8',safety:'#A3E635'}[rStyleKey()]||'#00E5FF');
 function tweakStyle(map,k){
@@ -1371,6 +1372,15 @@ function tweakStyle(map,k){
     try{
       if(L.type==='symbol'&&L.layout&&L.layout['text-field']&&/name/.test(JSON.stringify(L.layout['text-field'])))
         map.setLayoutProperty(L.id,'text-field',cfg.lang==='ar'?['coalesce',['get','name:ar'],['get','name']]:['coalesce',['get','name:en'],['get','name_en'],['get','name:latin'],['get','name']]);
+      if(k==='satellite'){
+        if(L.type==='background'||L.type==='fill'||L.type==='raster'||L.type==='hillshade')map.setLayoutProperty(L.id,'visibility','none');
+        else if(L.type==='line'){
+          if(/road|highway|street|transport|bridge|tunnel/.test(L.id)){map.setPaintProperty(L.id,'line-color',/motorway|trunk/.test(L.id)?'#FFD36B':/primary|secondary|major/.test(L.id)?'#FFF3C4':'#FFFFFF');map.setPaintProperty(L.id,'line-opacity',/motorway|trunk|primary|secondary|major/.test(L.id)?.75:.45)}
+          else if(/water|river|stream|canal/.test(L.id))map.setLayoutProperty(L.id,'visibility','none');
+          else if(/boundary|admin/.test(L.id))map.setPaintProperty(L.id,'line-color','#FFFFFF');
+        }
+        else if(L.type==='symbol'&&L.paint!==undefined&&L.layout&&L.layout['text-field']){map.setPaintProperty(L.id,'text-color','#FFFFFF');map.setPaintProperty(L.id,'text-halo-color','rgba(0,0,0,.85)');map.setPaintProperty(L.id,'text-halo-width',1.6)}
+      }
       if(k==='safety'){
         if(L.type==='background')map.setPaintProperty(L.id,'background-color','#000');
         else if(L.type==='line'&&/road|highway|street|transport|bridge|tunnel/.test(L.id))map.setPaintProperty(L.id,'line-color',/motorway|trunk|primary|secondary|major/.test(L.id)?'#A16207':'#2a2a2a');
@@ -1379,12 +1389,15 @@ function tweakStyle(map,k){
       if(L.type==='fill-extrusion'&&L.id!=='nx-3d')map.setLayoutProperty(L.id,'visibility',cfg.view==='3d'?'visible':'none');
     }catch(e){}
   }
+  try{if(k==='satellite'&&!map.getSource('nx-sat')){
+      map.addSource('nx-sat',{type:'raster',tileSize:256,maxzoom:19,tiles:[RCFG.sat],attribution:'Imagery © Esri, Maxar, Earthstar Geographics'});
+      const first=st.layers.find(L=>L.type!=='background');map.addLayer({id:'nx-sat',type:'raster',source:'nx-sat',paint:{'raster-fade-duration':150}},first&&first.id)}}catch(e){}
   const hasExt=st.layers.some(L=>L.type==='fill-extrusion'&&L.id!=='nx-3d');
   const src=Object.keys(st.sources).find(s=>st.sources[s].type==='vector');
   try{
     if(!hasExt&&src&&!map.getLayer('nx-3d'))map.addLayer({id:'nx-3d',type:'fill-extrusion',source:src,'source-layer':'building',minzoom:14.5,
       layout:{visibility:cfg.view==='3d'?'visible':'none'},
-      paint:{'fill-extrusion-color':k==='light'?'#d9dee7':k==='safety'?'#141414':'#1c2747','fill-extrusion-height':['coalesce',['get','render_height'],12],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.85}});
+      paint:{'fill-extrusion-color':k==='light'?'#d9dee7':k==='safety'?'#141414':k==='satellite'?'#e8e2d6':'#1c2747','fill-extrusion-height':['coalesce',['get','render_height'],12],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.85}});
     else if(map.getLayer('nx-3d'))map.setLayoutProperty('nx-3d','visibility',cfg.view==='3d'?'visible':'none');
   }catch(e){}
 }
@@ -1407,7 +1420,7 @@ function mkMap(el,opts,onStyle){
   return map;
 }
 function restyle(map){if(!map)return;const k=rStyleKey();
-  if(map._nxKey!==k){map._nxKey=k;try{map.setStyle(rStyleURL(k))}catch(e){}}
+  if(map._nxKey!==k){map._nxKey=k;try{map.setStyle(rStyleURL(k),{diff:false})}catch(e){}}
   else if(map.isStyleLoaded&&map.isStyleLoaded())tweakStyle(map,k)}
 
 /* ---------- geometry ---------- */
