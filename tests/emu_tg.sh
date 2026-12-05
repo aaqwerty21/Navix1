@@ -9,7 +9,7 @@ tapText() {  # tap the first node whose text/desc contains $1
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml ui.xml >/dev/null 2>&1
   b=$(python3 - "$1" <<'PY'
 import re,sys
-x=open('ui.xml',encoding='utf-8').read();k=sys.argv[1]
+import os;x=open('ui.xml',encoding='utf-8').read();k=os.fsencode(sys.argv[1]).decode('utf-8')
 for m in re.finditer(r'<node [^>]*>',x):
     n=m.group(0)
     if k in n:
