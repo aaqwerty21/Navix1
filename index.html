@@ -156,6 +156,11 @@ html.fs .screen{padding-top:calc(var(--sat) + 22px)}
 .updlist{margin:8px 0 0;padding-inline-start:20px;line-height:1.9;font-size:14px}
 .updlist li::marker{color:var(--accent)}
 .updbar button{background:#fff;color:#1d4ed8;border-radius:12px;padding:8px 14px;font-weight:800}
+.nxcompass span{display:inline-block;color:#EF4444;font-size:18px;transform:rotate(-90deg);transition:transform .1s}
+#explore{background:var(--bg);z-index:58}
+#explore .exbtn{z-index:5}
+.expill{position:absolute;left:14px;right:14px;bottom:calc(var(--sab) + 18px);height:58px;border-radius:29px;background:var(--surface);border:1px solid var(--glass-b);box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;padding:0 20px;color:var(--muted);font-size:16px;z-index:5}
+#explore #homeInner .maplibregl-ctrl-bottom-right{bottom:calc(var(--sab) + 86px)}
 .govme{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(0,229,255,.15);color:var(--accent);vertical-align:middle}
 .govrow:first-child{border-top:0}
 .govrow.busy{background:linear-gradient(90deg,rgba(0,229,255,.06),transparent);margin:0 -14px;padding:12px 14px}
@@ -457,6 +462,8 @@ input[type=range].vol{width:100%;accent-color:var(--accent);height:28px}
     <div class="mapcard" id="homeMap">
       <div class="inner" id="homeInner"></div>
       <button class="mapbtn" id="helpBtn" style="top:10px;inset-inline-end:10px;font-weight:800" onclick="openHelp()" aria-label="help">؟</button>
+      <button class="mapbtn" id="homeExp" style="top:60px;inset-inline-end:10px" onclick="openExplore()" aria-label="full map">⤢</button>
+      <button class="mapbtn nxcompass" style="top:110px;inset-inline-end:10px;display:none" onclick="homeNorth()" aria-label="north"><span>➤</span></button>
       <button class="mapbtn" id="homeLoc" style="bottom:64px;inset-inline-end:10px;display:none" onclick="homeRecenter()" aria-label="my location">◎</button>
       <div class="viewtoggle"><button data-v="2d" onclick="setSetting('view','2d')">2D</button><button data-v="3d" onclick="setSetting('view','3d')">3D</button></div>
       <div class="mtag" style="bottom:10px;inset-inline-end:10px"><span data-t="predictIn"></span><b data-t="predictVal"></b></div>
@@ -591,6 +598,13 @@ input[type=range].vol{width:100%;accent-color:var(--accent);height:28px}
   </div>
 
   <!-- AR -->
+  <div class="layer" id="explore">
+    <div id="exSlot" style="position:absolute;inset:0"></div>
+    <button class="mapbtn exbtn" style="top:calc(var(--sat) + 14px);inset-inline-start:14px" onclick="history.back()" aria-label="close">✕</button>
+    <button class="mapbtn exbtn nxcompass" style="top:calc(var(--sat) + 14px);inset-inline-end:14px" onclick="homeNorth()" aria-label="north"><span>➤</span></button>
+    <button class="mapbtn exbtn" id="exLoc" style="bottom:calc(var(--sab) + 92px);inset-inline-start:14px" onclick="homeRecenter()" aria-label="my location">◎</button>
+    <button class="expill" onclick="history.back();setTimeout(openGo,260)"><span>🔍</span><span data-t="whereTo"></span></button>
+  </div>
   <div class="layer" id="arView">
     <div id="arReal">
       <video id="arVideo" playsinline muted autoplay></video>
@@ -1049,6 +1063,7 @@ function hideLayer(id){const el=document.getElementById(id);el.classList.remove(
   if(id==='drive')stopDrive();if(id==='goSheet'){document.getElementById('dest').blur();stopListening()}
   if(id==='reportSheet'){const sc=document.getElementById('scrim');setTimeout(()=>sc.style.zIndex='',300)}
   if(id==='arView'){closeRealAR();if(!(RD&&!RD.done))Voice.stop()}
+  if(id==='explore')closeExplore();
   if(!stack.some(s=>document.getElementById(s).classList.contains('sheet')&&s!=='routeSheet'))document.getElementById('scrim').classList.remove('on')}
 function openLayer(id,isSheet){stack.push(id);history.pushState({l:id},'');showLayer(id,isSheet)}
 function closeTop(){const id=stack.pop();if(id)hideLayer(id)}
@@ -1584,12 +1599,17 @@ function needPos(){if(!REAL.pos&&!REAL.warnedLoc){REAL.warnedLoc=true;toast(t('l
 /* ---------- home map ---------- */
 function dotEl(){const d=document.createElement('div');d.className=cfg.homeCar?'mecar':'medot';if(cfg.homeCar)d.innerHTML=carSVG(Math.round(52*carScale()));return d}
 function updateHomeDot(){if(!REAL.home)return;const ll=curPos();if(!REAL.homeDot)REAL.homeDot=new maplibregl.Marker({element:dotEl()}).setLngLat(ll).addTo(REAL.home);else REAL.homeDot.setLngLat(ll);try{const P=REAL.pos;if(cfg.homeCar&&P&&P.heading!=null&&P.speed>1)REAL.homeDot.setRotation(P.heading)}catch(e){}if(!REAL.homeFree)REAL.home.easeTo({center:ll,duration:600})}
-function homeRecenter(){if(!REAL.home)return;REAL.homeFree=false;document.getElementById('homeLoc').style.display='none';buzz(10);REAL.home.easeTo({center:curPos(),zoom:14.6,duration:700})}
+function homeRecenter(){if(!REAL.home)return;REAL.homeFree=false;document.getElementById('homeLoc').style.display='none';buzz(10);REAL.home.easeTo({center:curPos(),zoom:Math.max(14.6,REAL.home.getZoom()),duration:700})}
+function homeCompass(){if(!REAL.home)return;const b=REAL.home.getBearing();document.querySelectorAll('.nxcompass').forEach(el=>{el.querySelector('span').style.transform=`rotate(${-90-b}deg)`;if(!el.classList.contains('exbtn'))el.style.display=Math.abs(b)>1?'grid':'none'})}
+function homeNorth(){if(!REAL.home)return;REAL.home.easeTo({bearing:0,pitch:REAL.home.getPitch(),duration:500});buzz(8)}
+function openExplore(){if(!REAL.home){toast(t('mapFail'));return}const inner=document.getElementById('homeInner');document.getElementById('exSlot').appendChild(inner);
+  openLayer('explore');setTimeout(()=>{try{REAL.home.resize();homeCompass()}catch(e){}},60)}
+function closeExplore(){const inner=document.getElementById('homeInner'),card=document.querySelector('.mapcard');if(inner.parentElement!==card){card.insertBefore(inner,card.firstChild);setTimeout(()=>{try{REAL.home.resize()}catch(e){}},60)}}
 function realHome(){
   const box=document.getElementById('homeInner');box.classList.remove('t3d');
   try{
-    if(!REAL.home){box.innerHTML='';REAL.home=mkMap(box,{attributionControl:false,interactive:true,dragRotate:false,pitchWithRotate:false,touchPitch:false,keyboard:false,zoom:14.6,pitch:cfg.view==='3d'?55:0},()=>{});
-      try{REAL.home.touchZoomRotate&&REAL.home.touchZoomRotate.disableRotation()}catch(e){}
+    if(!REAL.home){box.innerHTML='';REAL.home=mkMap(box,{attributionControl:false,interactive:true,dragRotate:false,pitchWithRotate:false,touchPitch:cfg.view==='3d',keyboard:false,zoom:14.6,pitch:cfg.view==='3d'?55:0},()=>{});
+      REAL.home.on('rotate',homeCompass);
       try{REAL.home.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right')}catch(e){}
       const fold=()=>document.querySelectorAll('#homeInner .maplibregl-ctrl-attrib').forEach(e=>{e.classList.remove('maplibregl-compact-show');e.removeAttribute('open')});REAL.home.once('load',()=>setTimeout(fold,300));setTimeout(fold,2500);
       REAL.home.on('dragstart',e=>{if(e&&e.originalEvent){REAL.homeFree=true;document.getElementById('homeLoc').style.display='grid'}});
@@ -1893,9 +1913,9 @@ function stopRealDrive(){if(!RD)return;document.getElementById('zoomFab').style.
 
 if('serviceWorker' in navigator&&window.isSecureContext&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 /* ================= Help & feedback (to the developer on Telegram) */
-const NX_VER='2.5'.startsWith('__')?'2.0':'2.5';
+const NX_VER='2.6'.startsWith('__')?'2.0':'2.6';
 const NX_APK=2;
-const NX_BUILD='20261205213856';
+const NX_BUILD='20261205220528';
 const DEV={name:'HUSSEIN ALI',tg:'G6_vip'};
 const HELP_KINDS=[['bug','🐞','helpBug','helpBugS'],['idea','💡','helpIdea','helpIdeaS'],['place','📍','helpPlace','helpPlaceS'],['dev','✈️','helpDev','helpDevS']];
 let helpKind='bug';

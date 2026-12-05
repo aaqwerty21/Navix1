@@ -1,5 +1,21 @@
 [
   {
+    "version": "2.6",
+    "apk": 2,
+    "notes": {
+      "ar": [
+        "خريطة كاملة مثل ويز: زر ⤢ بالخريطة الرئيسية يفتحها على كل الشاشة",
+        "تدوير الخريطة بإصبعين، وبوصلة حمرة ترجعها للشمال",
+        "شريط «إلى أين؟» تحت الخريطة الكاملة حتى تبحث مباشرة"
+      ],
+      "en": [
+        "Full-screen map like Waze: the ⤢ button on the home map",
+        "Rotate with two fingers; a red compass resets to north",
+        "A Where to? bar under the full map to search right away"
+      ]
+    }
+  },
+  {
     "version": "2.5",
     "apk": 2,
     "notes": {
