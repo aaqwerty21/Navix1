@@ -5,6 +5,7 @@ adb install -r Navix.apk || exit 1
 adb shell pm grant io.github.aaqwerty21.navix android.permission.ACCESS_FINE_LOCATION
 adb shell am start -W -n io.github.aaqwerty21.navix/.MainActivity
 sleep 40
+adb shell am force-stop io.github.aaqwerty21.navix; adb shell am start -W -n io.github.aaqwerty21.navix/.MainActivity; sleep 25
 tapText() {  # tap the first node whose text/desc contains $1
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml ui.xml >/dev/null 2>&1
   b=$(python3 - "$1" <<'PY'
@@ -21,10 +22,10 @@ PY
   echo "tap '$1' at $b"; [ -n "$b" ] && adb shell input tap $b
 }
 # skip the permission screen if shown
-tapText "السماح أثناء"; sleep 4
+tapText "perm-allow"; sleep 4
 tapText "help"; sleep 3
 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml ui.xml >/dev/null 2>&1; grep -o "text=\"[^\"]*\"" ui.xml | grep -E "مساعد|المطو|مشكلة" | head
-tapText "كلّم المطوّر"; sleep 6
+tapText "help-dev"; sleep 8
 echo "==== focus after tap ===="
 adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" | head -4
 adb logcat -d -s NavixWeb:I | tail -20

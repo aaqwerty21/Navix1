@@ -417,7 +417,7 @@ input[type=range].vol{width:100%;accent-color:var(--accent);height:28px}
       </div>
     </div>
     <div>
-      <button class="btn btn-p" onclick="grantPerm(true)" data-t="allow"></button>
+      <button class="btn btn-p" aria-label="perm-allow" onclick="grantPerm(true)" data-t="allow"></button>
       <button class="btn btn-s" onclick="grantPerm(false)" data-t="notNow"></button>
     </div>
   </div>
@@ -1790,26 +1790,33 @@ function stopRealDrive(){if(!RD)return;document.getElementById('zoomFab').style.
 if('serviceWorker' in navigator&&window.isSecureContext&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 /* ================= Help & feedback (to the developer on Telegram) */
 const NX_VER='2.0';
-const NX_BUILD='20261205190052';
+const NX_BUILD='20261205191632';
 const DEV={name:'HUSSEIN ALI',tg:'G6_vip'};
 const HELP_KINDS=[['bug','🐞','helpBug','helpBugS'],['idea','💡','helpIdea','helpIdeaS'],['place','📍','helpPlace','helpPlaceS'],['dev','✈️','helpDev','helpDevS']];
 let helpKind='bug';
 function tgLink(text){return `https://t.me/${DEV.tg}`+(text?`?text=${encodeURIComponent(text)}`:'')}
-function openExt(url){try{if(window.NavixNative){location.href=url;return}const w=window.open(url,'_blank');if(w){try{w.opener=null}catch(e){}}else{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}}catch(e){}}
-function devCard(){return `<div class="devcard"><div class="devav">HA</div><div style="flex:1;min-width:0"><div style="font-weight:800;letter-spacing:.4px;direction:ltr;text-align:start">${DEV.name}</div><div class="muted" style="font-size:12px">${t('devRole')}</div></div><button class="chip" style="color:var(--accent);font-weight:800;direction:ltr" onclick="openExt(tgLink())">✈️ @${DEV.tg}</button></div>
+function clickLink(url){const a=document.createElement('a');a.href=url;a.rel='noopener';a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),100)}
+function openTg(text){const app=`tg://resolve?domain=${DEV.tg}`+(text?`&text=${encodeURIComponent(text)}`:''),web=tgLink(text);
+  try{if(window.NavixNative&&NavixNative.openUrl){NavixNative.openUrl(app,web);return}}catch(e){}
+  if(window.NavixNative||/Android/i.test(navigator.userAgent)){let left=false;const off=()=>{left=true};
+    document.addEventListener('visibilitychange',off,{once:true});addEventListener('blur',off,{once:true});
+    clickLink(app);setTimeout(()=>{if(!left&&document.visibilityState==='visible')openExt(web)},1300);return}
+  openExt(web)}
+function openExt(url){try{if(window.NavixNative){if(NavixNative.openUrl){NavixNative.openUrl(url,'');return}clickLink(url);return}const w=window.open(url,'_blank');if(w){try{w.opener=null}catch(e){}}else{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}}catch(e){}}
+function devCard(){return `<div class="devcard"><div class="devav">HA</div><div style="flex:1;min-width:0"><div style="font-weight:800;letter-spacing:.4px;direction:ltr;text-align:start">${DEV.name}</div><div class="muted" style="font-size:12px">${t('devRole')}</div></div><button class="chip" style="color:var(--accent);font-weight:800;direction:ltr" onclick="openTg()">✈️ @${DEV.tg}</button></div>
   <div class="muted" style="text-align:center;font-size:12px;margin:4px 0 10px">© 2026 ${DEV.name} · ${t('rights')}</div>`}
-function helpCredit(){return `<div class="hcredit">Navix · ${t('madeBy')} <b style="direction:ltr;display:inline-block">${DEV.name}</b> · <a href="#" onclick="openExt(tgLink());return false">@${DEV.tg}</a><br>© 2026 ${t('rights')}</div>`}
+function helpCredit(){return `<div class="hcredit">Navix · ${t('madeBy')} <b style="direction:ltr;display:inline-block">${DEV.name}</b> · <a href="#" onclick="openTg();return false">@${DEV.tg}</a><br>© 2026 ${t('rights')}</div>`}
 function openHelp(){renderHelpHome();openLayer('helpSheet',true)}
 function renderHelpHome(){document.getElementById('helpBody').innerHTML=`<b style="font-size:18px">${t('helpTitle')}</b>
-  <div class="hgrid">${HELP_KINDS.map(([k,ic,l,sub])=>`<button class="htile" onclick="helpPick('${k}')"><span class="hi">${ic}</span>${t(l)}<small>${t(sub)}</small></button>`).join('')}</div>${helpCredit()}`}
-function helpPick(k){if(k==='dev'){openExt(tgLink());return}helpKind=k;renderHelpForm()}
+  <div class="hgrid">${HELP_KINDS.map(([k,ic,l,sub])=>`<button class="htile" aria-label="help-${k}" onclick="helpPick('${k}')"><span class="hi">${ic}</span>${t(l)}<small>${t(sub)}</small></button>`).join('')}</div>${helpCredit()}`}
+function helpPick(k){if(k==='dev'){openTg();return}helpKind=k;renderHelpForm()}
 function renderHelpForm(){const kinds=HELP_KINDS.filter(x=>x[0]!=='dev');
   document.getElementById('helpBody').innerHTML=`<div class="row" style="gap:10px"><button class="chip" onclick="renderHelpHome()" aria-label="back">${cfg.lang==='ar'?'→':'←'}</button><b style="font-size:18px">${t('helpWrite')}</b></div>
   <div class="hcats">${kinds.map(([k,ic,l])=>`<button class="hcat${helpKind===k?' on':''}" onclick="helpKind='${k}';document.querySelectorAll('.hcat').forEach(b=>b.classList.toggle('on',b===this))">${ic} ${t(l)}</button>`).join('')}</div>
   <textarea id="helpText" placeholder="${t('helpPh')}"></textarea>
   <div class="muted" id="helpErr" style="color:var(--danger);font-size:12px;display:none;margin-top:6px">${t('helpEmpty')}</div>
   <label class="row" style="gap:8px;margin-top:10px;font-size:13px;color:var(--muted)"><input type="checkbox" id="helpDiag" checked> ${t('helpDiag')}</label>
-  <button class="btn-p" style="width:100%;margin-top:14px" onclick="sendHelp()">✈️ ${t('helpSend')}</button>
+  <button class="btn-p" aria-label="help-send" style="width:100%;margin-top:14px" onclick="sendHelp()">✈️ ${t('helpSend')}</button>
   <div class="muted" style="font-size:12px;margin-top:8px;text-align:center">${t('helpHow')}</div>${helpCredit()}`;
   setTimeout(()=>{const ta=document.getElementById('helpText');ta&&ta.addEventListener('input',()=>{document.getElementById('helpErr').style.display='none'})},0)}
 function helpDiag(){const ua=navigator.userAgent,dev=(ua.match(/\(([^)]+)\)/)||[,''])[1].split(';').slice(0,3).join(';').trim();
@@ -1821,7 +1828,7 @@ function sendHelp(){const ta=document.getElementById('helpText'),txt=(ta.value||
   if(helpKind==='place'){const p=curPos();where=`\n📍 ${p[1].toFixed(5)}, ${p[0].toFixed(5)}`}
   const msg=`${k[1]} ${t(k[2])} — Navix\n\n${txt}${where}`+(document.getElementById('helpDiag').checked?`\n\n— — —\n${helpDiag()}`:'');
   try{navigator.clipboard&&navigator.clipboard.writeText(msg).catch(()=>{})}catch(e){}
-  openExt(tgLink(msg));toast(t('helpSent'),5000);buzz(15);setTimeout(()=>{try{history.back()}catch(e){}},400)}
+  openTg(msg);toast(t('helpSent'),5000);buzz(15);setTimeout(()=>{try{history.back()}catch(e){}},400)}
 /* ================= Self update */
 const UPD={seen:null,at:0};
 async function checkUpdate(auto){
