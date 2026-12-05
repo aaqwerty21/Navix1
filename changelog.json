@@ -1,5 +1,21 @@
 [
   {
+    "version": "2.5",
+    "apk": 2,
+    "notes": {
+      "ar": [
+        "خريطة اختيار المسار: زر ⤢ يكبرها لشاشة كاملة حتى تشوف المسار كله وتحركها براحتك",
+        "تكدر تدوّر الخريطة بإصبعين وتميّلها، وزر البوصلة يرجعها للشمال",
+        "زر ◎ يرجعك تشوف المسار كامل"
+      ],
+      "en": [
+        "Route map: the ⤢ button makes it full screen so you can see and move around the whole route",
+        "Rotate and tilt with two fingers; the compass button resets to north",
+        "The ◎ button shows the whole route again"
+      ]
+    }
+  },
+  {
     "version": "2.4",
     "apk": 2,
     "notes": {
