@@ -1,6 +1,6 @@
 plugins { id 'com.android.application' }
 
-def vcode = (System.getenv('VCODE') ?: '1').toInteger()
+def vcode = 100 + (System.getenv('VCODE') ?: '1').toInteger()
 def ksPath = System.getenv('KS_PATH')
 
 android {
@@ -8,10 +8,10 @@ android {
     compileSdk 34
     defaultConfig {
         applicationId 'io.github.aaqwerty21.navix'
-        minSdk 21
+        minSdk 23
         targetSdk 34
         versionCode vcode
-        versionName "1.0.${vcode}"
+        versionName "2.0.${vcode}"
     }
     signingConfigs {
         if (ksPath) {
@@ -35,6 +35,3 @@ android {
     }
 }
 
-dependencies {
-    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
-}
