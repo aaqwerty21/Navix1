@@ -53,6 +53,7 @@ async def main():
             ok &= len(areas) == 1
             await pg.screenshot(path='shot-download.png')
 
+            print('SW', await pg.evaluate("navigator.serviceWorker.ready.then(r=>!!r.active&&!!navigator.serviceWorker.controller)"), flush=True)
             await ctx.set_offline(True)
             await pg.reload()
             st = await wait_map(pg, 'OFFLINE', 45)

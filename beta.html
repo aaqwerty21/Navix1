@@ -1685,7 +1685,7 @@ function stopRealDrive(){if(!RD)return;document.getElementById('zoomFab').style.
   try{RD.marker&&RD.marker.remove()}catch(e){}
   document.getElementById('rmap').style.display='none';['mapwrap','fog'].forEach(id=>document.getElementById(id).style.display='')}
 
-if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+if('serviceWorker' in navigator&&window.isSecureContext&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 /* ================= Offline maps */
 const NXC={name:'nx-map-v1',c:null,dl:null};
 const NX_FONTS=['Noto Sans Regular','Noto Sans Bold','Noto Sans Italic'];
