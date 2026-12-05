@@ -38,12 +38,16 @@ jobs:
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - name: Build APK
         working-directory: build_app
-        run: flutter build apk --release --build-number=${{ github.run_number }}
-      - run: cp build_app/build/app/outputs/flutter-apk/app-release.apk Navix-Native.apk
+        run: flutter build apk --release --split-per-abi --build-number=${{ github.run_number }}
+      - run: |
+          ls -la build_app/build/app/outputs/flutter-apk/
+          cp build_app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk Navix-Native.apk
+          cp build_app/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk Navix-Native-old-phones.apk
+          cp build_app/build/app/outputs/flutter-apk/app-x86_64-release.apk Navix-Native-x86_64.apk
       - uses: actions/upload-artifact@v4
         with:
           name: native-apk
-          path: Navix-Native.apk
+          path: Navix-Native*.apk
 
   emulator-test:
     needs: build
@@ -80,6 +84,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete native-latest -y --cleanup-tag || true
-          gh release create native-latest Navix-Native.apk --latest=false \
+          gh release create native-latest Navix-Native.apk Navix-Native-old-phones.apk --latest=false \
             --title "Navix Native (تجريبي) — build ${{ github.run_number }}" \
             --notes "نسخة Navix بمحرك خرائط أصلي. تنزل جنب التطبيق الحالي وما تحتاج تحذفه."

@@ -2,7 +2,7 @@
 # Smoke test of the native app: opens, map style loads, no crash; reopens.
 set -x
 PKG=io.github.aaqwerty21.navix_native
-adb install -r Navix-Native.apk || exit 1
+adb install -r Navix-Native-x86_64.apk || exit 1
 adb shell pm grant $PKG android.permission.ACCESS_FINE_LOCATION
 adb shell pm grant $PKG android.permission.ACCESS_COARSE_LOCATION
 adb emu geo fix 44.3661 33.3152
