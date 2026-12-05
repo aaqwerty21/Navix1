@@ -40,4 +40,4 @@ async def main():
         await touch_drag(cdp, 200, 600, 260, 400); await pg.wait_for_timeout(1200)
         print('DRAG IN FULL', await pg.evaluate("({center:REAL.ov.getCenter().toArray().map(v=>+v.toFixed(5))})"), flush=True)
         print('LOGS', logs[:8]); await b.close()
-asyncio.run(main())
+if __name__=="__main__": asyncio.run(main())
