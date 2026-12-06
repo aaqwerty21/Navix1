@@ -377,7 +377,7 @@ Future<Uint8List> vehiclePng() async {
 class Sx {
   final Pal pal;
   Sx(this.pal);
-  Color get card => pal.dark ? const Color(0xFF171C29) : Colors.white;
+  Color get cardColor => pal.dark ? const Color(0xFF171C29) : Colors.white;
   Color get line => pal.dark ? const Color(0x1AFFFFFF) : const Color(0xFFE2E8F0);
   Color get track => pal.dark ? const Color(0xFF141B2E) : const Color(0xFFEEF2F7);
   Color get chip => pal.dark ? const Color(0xFF2A3556) : Colors.white;
@@ -392,7 +392,7 @@ class Sx {
     }
     return Container(
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(color: card, borderRadius: BorderRadius.circular(22), border: Border.all(color: line)),
+      decoration: BoxDecoration(color: cardColor, borderRadius: BorderRadius.circular(22), border: Border.all(color: line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: kids),
     );
   }
@@ -884,7 +884,7 @@ class _VoicePageState extends State<VoicePage> {
                     value: voices.contains(cur) ? cur : '',
                     isExpanded: true,
                     underline: const SizedBox(),
-                    dropdownColor: sx.card,
+                    dropdownColor: sx.cardColor,
                     style: TextStyle(color: sx.pal.text, fontSize: 16),
                     items: [
                       const DropdownMenuItem(value: '', child: Text('اختيار تلقائي (أفضل صوت عربي)')),
@@ -1296,7 +1296,7 @@ void showHelp(BuildContext context, ShellState shell) {
   final pal = Pal(cfg.darkUi), sx = Sx(pal);
   showModalBottomSheet(
     context: context,
-    backgroundColor: sx.card,
+    backgroundColor: sx.cardColor,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
     builder: (c) => SafeArea(
       child: Padding(
@@ -1333,7 +1333,7 @@ class ProfilePage extends StatelessWidget {
           Widget stat(String v, String l) => Expanded(
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  decoration: BoxDecoration(color: sx.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: sx.line)),
+                  decoration: BoxDecoration(color: sx.cardColor, borderRadius: BorderRadius.circular(20), border: Border.all(color: sx.line)),
                   child: Column(children: [
                     Text(v, style: TextStyle(color: pal.text, fontSize: 22, fontWeight: FontWeight.w800)),
                     Text(l, style: TextStyle(color: pal.muted, fontSize: 13)),
