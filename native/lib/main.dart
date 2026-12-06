@@ -8,12 +8,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
+import 'package:sensors_plus/sensors_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'api.dart';
 import 'geo.dart';
+import 'settings.dart';
 import 'style.dart';
 import 'voice.dart';
 
@@ -36,7 +38,7 @@ class Pal {
 }
 
 const kBaghdad = LatLng(33.3152, 44.3661);
-const kVersion = '3.3';
+const kVersion = '3.4';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -119,6 +121,18 @@ class ShellState extends State<Shell> {
   Timer? simTimer;
   double lineAt = -99;
   final hud = ValueNotifier(const DriveHud());
+  // smooth car + camera (real GPS and simulation)
+  Timer? loopTimer;
+  double dispAlong = 0, gpsAlong = 0, gpsOff = 0, gpsSpd = 0, drivenM = 0;
+  DateTime gpsAt = DateTime.now(), driveStart = DateTime.now();
+  LatLng? gpsLL, dispLL, lastLL;
+  double dispBearing = 0;
+  int fatigueSaid = 0, oversThisTrip = 0;
+  StreamSubscription<UserAccelerometerEvent>? accSub;
+  bool crashOpen = false;
+  String _vehKey = '', _styleKey = '';
+  Timer? clock;
+  bool homeStyleReady = false;
   DateTime hudAt = DateTime.fromMillisecondsSinceEpoch(0);
 
   Pal get pal => Pal(dark);
@@ -129,17 +143,16 @@ class ShellState extends State<Shell> {
     speaker.init();
     SharedPreferences.getInstance().then((p) {
       prefs = p;
+      cfg.load(p);
       if (!mounted) return;
-      setState(() {
-        dark = p.getBool('dark') ?? true;
-        mapKind = p.getString('mapKind') ?? (dark ? 'dark' : 'light');
-        threeD = p.getBool('threeD') ?? false;
-        speaker.enabled = p.getBool('voice') ?? true;
-        final cs = p.getStringList('carSpot');
-        if (cs != null && cs.length == 2) carSpot = LatLng(double.parse(cs[0]), double.parse(cs[1]));
-      });
-      _loadStyle();
+      final cs = p.getStringList('carSpot');
+      if (cs != null && cs.length == 2) carSpot = LatLng(double.parse(cs[0]), double.parse(cs[1]));
+      cfg.addListener(_applyCfg);
+      _applyCfg();
     });
+    OfflineMaps.i.refresh();
+    // the automatic theme / safe night follow the clock
+    clock = Timer.periodic(const Duration(minutes: 5), (_) => _applyCfg());
     _initLocation();
   }
 
@@ -159,8 +172,63 @@ class ShellState extends State<Shell> {
     }
   }
 
+  /// Applies the settings: map look, voice, vehicle icon.
+  void _applyCfg() {
+    if (!mounted || prefs == null) return;
+    final k = cfg.mapKind, t = cfg.threeD, sk = '$k|$t|${cfg.mapboxKey}';
+    speaker.configure(
+        mode: cfg.s('voiceMode'), volume: cfg.g<double>('volume'), rate: cfg.s('rate'), chime: cfg.b('chime'), readAlerts: cfg.b('readAlerts'), voice: cfg.s('voiceName'));
+    setState(() {
+      mapKind = k;
+      threeD = t;
+      dark = k != 'light';
+    });
+    if (sk != _styleKey) {
+      _styleKey = sk;
+      _loadStyle();
+    }
+    if (cfg.vehicleKey != _vehKey) {
+      _vehKey = cfg.vehicleKey;
+      _refreshVehicle();
+    }
+    _updateHomeVehicle();
+    map?.setGeoJsonSource('nx-pois', _pois()).catchError((_) {});
+    hud.value = hud.value.copy();
+  }
+
+  Future<void> _refreshVehicle() async {
+    try {
+      final png = await vehiclePng();
+      if (styleReady) await map?.addImage('nx-car', png);
+      if (homeStyleReady) await homeMap?.addImage('nx-car', png);
+    } catch (_) {}
+  }
+
+  Future<void> _onHomeStyle() async {
+    homeStyleReady = true;
+    final m = homeMap;
+    if (m != null) {
+      try {
+        await m.addImage('nx-car', await vehiclePng());
+        await m.addGeoJsonSource('nx-me', _point(null, 0));
+        await m.addSymbolLayer(
+            'nx-me',
+            'nx-me-icon',
+            const SymbolLayerProperties(
+                iconImage: 'nx-car', iconSize: 0.7, iconRotate: ['get', 'b'], iconRotationAlignment: 'map', iconPitchAlignment: 'map', iconAllowOverlap: true, iconIgnorePlacement: true));
+      } catch (_) {}
+      _updateHomeVehicle();
+    }
+    debugPrint('NAVIX_NATIVE_READY');
+  }
+
+  void _updateHomeVehicle() {
+    if (!homeStyleReady) return;
+    homeMap?.setGeoJsonSource('nx-me', _point(cfg.b('vHome') ? me : null, myCourse ?? 0)).catchError((_) {});
+  }
+
   Future<void> _loadStyle() async {
-    final s = await MapStyles.build(mapKind, threeD: threeD);
+    final s = await MapStyles.build(mapKind, threeD: threeD, mapboxKey: cfg.mapboxKey);
     if (!mounted) return;
     setState(() {
       styleStr = s;
@@ -168,21 +236,7 @@ class ShellState extends State<Shell> {
     });
   }
 
-  void setMapKind(String k) {
-    setState(() {
-      mapKind = k;
-      dark = k != 'light';
-    });
-    prefs?.setString('mapKind', k);
-    prefs?.setBool('dark', dark);
-    _loadStyle();
-  }
-
-  void setThreeD(bool v) {
-    setState(() => threeD = v);
-    prefs?.setBool('threeD', v);
-    _loadStyle();
-  }
+  void setThreeD(bool v) => cfg.set('threeD', v);
 
   void saveCarSpot() {
     final p = me;
@@ -204,7 +258,19 @@ class ShellState extends State<Shell> {
       homeMap?.animateCamera(CameraUpdate.newLatLngZoom(me!, 14.8));
       if (mode == Mode.explore) map?.animateCamera(CameraUpdate.newLatLngZoom(me!, 15.5));
     }
-    if (mode == Mode.drive && !sim) _drive(me!, mySpeed, myCourse);
+    _updateHomeVehicle();
+    final r = route;
+    if (mode == Mode.drive && !sim && r != null) {
+      final pr = r.line.project(me!, hint: gpsAlong);
+      gpsAlong = pr.$1;
+      gpsOff = pr.$2;
+      gpsSpd = mySpeed;
+      gpsAt = DateTime.now();
+      gpsLL = me;
+      if (lastLL != null && mySpeed > 1) drivenM += hav(lastLL!, me!);
+      lastLL = me;
+      _drive(me!, mySpeed, myCourse);
+    }
   }
 
   void _toast(String m) {
@@ -246,35 +312,11 @@ class ShellState extends State<Shell> {
         ]
       };
 
-  Future<Uint8List> _carIcon() async {
-    const s = 96.0;
-    final rec = ui.PictureRecorder();
-    final c = Canvas(rec);
-    c.drawCircle(const Offset(s / 2, s / 2), s * .46, Paint()..color = const Color(0x402F7BFF));
-    final path = Path()
-      ..moveTo(s / 2, s * .14)
-      ..lineTo(s * .80, s * .82)
-      ..lineTo(s / 2, s * .66)
-      ..lineTo(s * .20, s * .82)
-      ..close();
-    c.drawPath(path.shift(const Offset(0, 3)), Paint()..color = const Color(0x55000000));
-    c.drawPath(path, Paint()..color = Colors.white);
-    c.drawPath(
-        path,
-        Paint()
-          ..color = Pal.blue
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 6
-          ..strokeJoin = StrokeJoin.round);
-    final img = await rec.endRecording().toImage(s.toInt(), s.toInt());
-    final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
-    return bytes!.buffer.asUint8List();
-  }
-
   Map<String, dynamic> _pois() => {
         'type': 'FeatureCollection',
         'features': [
           for (final p in (mode == Mode.drive ? pois : const <RoadPoi>[]))
+            if (p.kind == 'cam' ? cfg.b('aCams') : cfg.b('aLights'))
             {
               'type': 'Feature',
               'properties': {'icon': p.kind == 'cam' ? 'nx-cam' : 'nx-light'},
@@ -315,7 +357,7 @@ class ShellState extends State<Shell> {
     final m = map;
     if (m == null) return;
     try {
-      await m.addImage('nx-car', await _carIcon());
+      await m.addImage('nx-car', await vehiclePng());
       await m.addGeoJsonSource('nx-alts', _lines([]));
       await m.addLineLayer('nx-alts', 'nx-alts-line', const LineLayerProperties(lineColor: '#7C8AA8', lineWidth: 7.0, lineOpacity: 0.8, lineCap: 'round', lineJoin: 'round'));
       await m.addGeoJsonSource('nx-route', _lines([]));
@@ -388,8 +430,15 @@ class ShellState extends State<Shell> {
       tab = 0;
     });
     try {
-      final rs = await fetchRoutes(me ?? kBaghdad, p.ll);
+      final rs = await _routesTo(me ?? kBaghdad, p.ll, alts: cfg.b('showAlts'));
       if (!mounted) return;
+      final rec = cfg.list('recent')..removeWhere((x) => x['name'] == p.name);
+      if (p.name != 'سيارتي') {
+        cfg.setList('recent', [
+          {'name': p.name, 'sub': p.sub, 'lat': p.ll.latitude, 'lng': p.ll.longitude},
+          ...rec
+        ].take(15).toList());
+      }
       setState(() {
         routes = rs;
         sel = 0;
@@ -402,6 +451,23 @@ class ShellState extends State<Shell> {
     } finally {
       if (mounted) setState(() => loading = false);
     }
+  }
+
+  /// Routes with the driver's settings: what to avoid and which route comes first.
+  Future<List<RouteInfo>> _routesTo(LatLng a, LatLng b, {bool alts = true, double? bearing}) async {
+    final rs = await fetchRoutes(a, b,
+        alts: alts,
+        bearing: bearing,
+        exclude: [if (cfg.b('avoidTolls')) 'toll', if (cfg.b('avoidHighways')) 'motorway'],
+        noUturn: cfg.b('avoidUturn') || cfg.s('style') == 'comfort');
+    int turns(RouteInfo r) => r.steps.where((s) => s.type != 'depart' && s.type != 'arrive' && s.modifier != 'straight').length;
+    switch (cfg.s('routePref')) {
+      case 'shortest':
+        rs.sort((x, y) => x.meters.compareTo(y.meters));
+      case 'safest':
+        rs.sort((x, y) => (turns(x) * 25 + x.seconds).compareTo(turns(y) * 25 + y.seconds));
+    }
+    return rs;
   }
 
   void select(int i) {
@@ -430,48 +496,149 @@ class ShellState extends State<Shell> {
     sim = simulate || me == null;
     following = true;
     hud.value = const DriveHud();
-    setState(() => mode = Mode.drive);
+    setState(() {
+      mode = Mode.drive;
+      showPuck = false; // our own vehicle icon is drawn instead
+    });
     WakelockPlus.enable();
     pois = [];
     camSaid.clear();
     limit = null;
     limitLL = null;
+    drivenM = 0;
+    oversThisTrip = 0;
+    fatigueSaid = 0;
+    driveStart = DateTime.now();
+    lastLL = me;
+    gpsAlong = 0;
+    gpsOff = 0;
+    gpsSpd = mySpeed;
+    gpsAt = DateTime.now();
+    gpsLL = me;
+    dispAlong = 0;
+    dispLL = null;
     routePois(r).then((ps) {
       if (route != r) return;
       pois = ps;
       map?.setGeoJsonSource('nx-pois', _pois());
     }).catchError((_) {});
+    await map?.updateMyLocationTrackingMode(MyLocationTrackingMode.none);
     await _drawRoutes();
     final first = r.steps.firstWhere((s) => s.type != 'depart', orElse: () => r.steps.last);
-    speaker.say('لنبدأ. بعد ${distText(first.along)}، ${stepText(first)}', urgent: true);
-    if (sim) {
-      await map?.updateMyLocationTrackingMode(MyLocationTrackingMode.none);
-      following = true;
-      setState(() => showPuck = false); // the real GPS dot would only confuse the simulation
-      var v = 0.0, d = 0.0, bearing = brg(r.line.at(0), r.line.at(20));
-      var last = DateTime.now();
-      simTimer = Timer.periodic(const Duration(milliseconds: 33), (_) {
-        final now = DateTime.now(), dt = now.difference(last).inMicroseconds / 1e6;
-        last = now;
+    speaker.say('لنبدأ. بعد ${distText(first.along)}، ${stepText(first)}', urgent: true, kind: 'info');
+    if (!sim && cfg.b('crash')) _watchCrash();
+    dispBearing = brg(r.line.at(0), r.line.at(20));
+    var v = 0.0, d = 0.0;
+    var last = DateTime.now();
+    loopTimer?.cancel();
+    // one smooth 30 fps loop moves the vehicle and the camera, for real driving and the simulation
+    loopTimer = Timer.periodic(const Duration(milliseconds: 33), (_) {
+      final rt = route;
+      if (rt == null || mode != Mode.drive) return;
+      final now = DateTime.now(), dt = now.difference(last).inMicroseconds / 1e6;
+      last = now;
+      LatLng p;
+      double target;
+      if (sim) {
         v = math.min(v + 3 * dt, 13.9);
-        d = math.min(r.line.length, d + v * dt * 2); // twice real speed
-        final p = r.line.at(d), ahead = r.line.at(math.min(r.line.length, d + 18));
-        bearing = (bearing + angDiff(bearing, brg(p, ahead)) * math.min(1.0, dt * 4) + 360) % 360;
-        // never queue map commands: skip a frame if the previous one is still being drawn
-        if (!carBusy) {
-          carBusy = true;
-          map?.setGeoJsonSource('nx-car', _point(p, bearing)).whenComplete(() => carBusy = false);
+        d = math.min(rt.line.length, d + v * dt * 2); // twice real speed
+        dispAlong = d;
+        p = rt.line.at(d);
+        target = brg(p, rt.line.at(math.min(rt.line.length, d + 18)));
+      } else {
+        final g = gpsLL;
+        if (g == null) return;
+        if (gpsOff > 30) {
+          // away from the route: follow the real position
+          final from = dispLL ?? g, f = math.min(1.0, dt * 4);
+          p = LatLng(from.latitude + (g.latitude - from.latitude) * f, from.longitude + (g.longitude - from.longitude) * f);
+          target = myCourse ?? dispBearing;
+        } else {
+          // on the route: glide along it between GPS fixes
+          final pred = gpsAlong + gpsSpd * math.min(2.0, now.difference(gpsAt).inMilliseconds / 1000);
+          if ((pred - dispAlong).abs() > 80) dispAlong = pred;
+          dispAlong += (pred - dispAlong) * math.min(1.0, dt * 3);
+          dispAlong = dispAlong.clamp(0.0, rt.line.length);
+          p = rt.line.at(dispAlong);
+          final ahead = rt.line.at(math.min(rt.line.length, dispAlong + 18));
+          target = hav(p, ahead) > 2 ? brg(p, ahead) : dispBearing;
         }
-        if (following && !camBusy) {
-          camBusy = true;
-          map?.moveCamera(CameraUpdate.newCameraPosition(CameraPosition(target: p, zoom: 17, bearing: bearing, tilt: 55))).whenComplete(() => camBusy = false);
-        }
-        _drive(p, v, bearing, simAlong: d);
+      }
+      dispLL = p;
+      dispBearing = (dispBearing + angDiff(dispBearing, target) * math.min(1.0, dt * 4) + 360) % 360;
+      // never queue map commands: skip a frame if the previous one is still being drawn
+      if (!carBusy) {
+        carBusy = true;
+        map?.setGeoJsonSource('nx-car', _point(p, dispBearing)).whenComplete(() => carBusy = false);
+      }
+      if (following && !camBusy) {
+        camBusy = true;
+        map
+            ?.moveCamera(CameraUpdate.newCameraPosition(CameraPosition(target: p, zoom: 17, bearing: cfg.b('northUp') ? 0 : dispBearing, tilt: threeD ? 55 : 0)))
+            .whenComplete(() => camBusy = false);
+      }
+      if (sim) _drive(p, v, dispBearing, simAlong: d);
+    });
+    if (!sim) _drive(me!, mySpeed, myCourse);
+  }
+
+  /// A hard hit while moving → ask "are you OK?" before anything else.
+  void _watchCrash() {
+    accSub?.cancel();
+    try {
+      accSub = userAccelerometerEventStream(samplingPeriod: SensorInterval.gameInterval).listen((e) {
+        final g = math.sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
+        if (g > 35 && gpsSpd * 3.6 > 20 && !crashOpen && mode == Mode.drive) _crashDialog();
       });
-    } else {
-      await map?.animateCamera(CameraUpdate.newCameraPosition(CameraPosition(target: me!, zoom: 17, tilt: 55, bearing: myCourse ?? 0)));
-      await map?.updateMyLocationTrackingMode(MyLocationTrackingMode.trackingGps);
-      _drive(me!, mySpeed, myCourse);
+    } catch (_) {}
+  }
+
+  Future<void> _crashDialog() async {
+    crashOpen = true;
+    speaker.say('هل أنت بخير؟', urgent: true, force: true);
+    var left = 30;
+    Timer? t;
+    final help = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (c) => StatefulBuilder(builder: (c, setD) {
+        t ??= Timer.periodic(const Duration(seconds: 1), (_) {
+          left--;
+          if (left <= 0) {
+            t?.cancel();
+            if (Navigator.of(c).canPop()) Navigator.of(c).pop(true);
+          } else {
+            setD(() {});
+          }
+        });
+        return AlertDialog(
+          title: const Text('هل أنت بخير؟'),
+          content: Text('حسّينا بصدمة قوية.${cfg.b('sos') ? ' إذا ما رديت خلال $left ثانية، نجهزلك رسالة طوارئ بموقعك.' : ''}'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('أحتاج مساعدة', style: TextStyle(color: Color(0xFFEF4444)))),
+            FilledButton(onPressed: () => Navigator.pop(c, false), child: const Text('أنا بخير')),
+          ],
+        );
+      }),
+    );
+    t?.cancel();
+    crashOpen = false;
+    if (help == true && (cfg.b('sos') || left > 0)) _sendSos();
+  }
+
+  Future<void> _sendSos() async {
+    final cs = cfg.list('contacts');
+    final p = me;
+    final where = p != null ? 'https://maps.google.com/?q=${p.latitude.toStringAsFixed(6)},${p.longitude.toStringAsFixed(6)}' : '';
+    if (cs.isEmpty) {
+      _toast('ضيف جهات اتصال طوارئ من الإعدادات › السلامة');
+      return;
+    }
+    final body = Uri.encodeComponent('🚨 صار عندي حادث وأحتاج مساعدة. موقعي: $where');
+    try {
+      await launchUrl(Uri.parse('sms:${cs.map((c) => c['phone']).join(',')}?body=$body'), mode: LaunchMode.externalApplication);
+    } catch (_) {
+      _toast('ما گدرت أفتح الرسائل');
     }
   }
 
@@ -487,14 +654,14 @@ class ShellState extends State<Shell> {
     final st = r.steps[k], next = k + 1 < r.steps.length ? r.steps[k + 1] : null;
     final toTurn = st.along - along;
     if (st.type == 'arrive' && toTurn < 25) {
-      speaker.say('وصلت إلى وجهتك', urgent: true);
+      speaker.say('وصلت إلى وجهتك', urgent: true, kind: 'info');
       stopDrive(arrived: true);
       return;
     }
     // voice: one sentence at a time, never two for the same turn too close together
     if (toTurn < 420 && toTurn > 220 && !said.contains('$k:far')) {
       said.add('$k:far');
-      speaker.say('بعد ${distText(toTurn)}، ${stepText(st)}');
+      speaker.say('بعد ${distText(toTurn)}، ${stepText(st)}', kind: 'far');
     } else if (toTurn <= 170 && toTurn > 60 && !said.contains('$k:near')) {
       said.addAll(['$k:near', '$k:far']);
       speaker.say('بعد ${distText(toTurn)}، ${stepText(st, short: true)}');
@@ -504,7 +671,7 @@ class ShellState extends State<Shell> {
       speaker.say('${stepText(st, short: true)} الآن$then', urgent: true);
     }
     // off route
-    if (!sim && off > 40) {
+    if (!sim && off > 40 && cfg.b('autoReroute')) {
       if (offSince.millisecondsSinceEpoch == 0) offSince = DateTime.now();
       if (DateTime.now().difference(offSince).inMilliseconds > 2500 && !rerouting && DateTime.now().difference(lastReroute).inSeconds > 8) _reroute(p, course);
     } else {
@@ -519,6 +686,7 @@ class ShellState extends State<Shell> {
     var camDist = 0.0;
     for (var i = 0; i < pois.length; i++) {
       final c = pois[i];
+      if (!cfg.b('aCams')) break;
       if (c.kind != 'cam' || c.along < along - 5) continue;
       if (c.along - along > 600) break;
       cam = c;
@@ -526,7 +694,7 @@ class ShellState extends State<Shell> {
       if (camDist < 450 && !camSaid.contains(i)) {
         camSaid.add(i);
         final lim = c.limit ?? limit;
-        speaker.say('انتبه، كاميرا سرعة بعد ${distText(camDist)}${lim != null ? '، الحد $lim' : ''}');
+        speaker.say('انتبه، كاميرا سرعة بعد ${distText(camDist)}${lim != null ? '، الحد $lim' : ''}', kind: 'alert');
       }
       break;
     }
@@ -540,9 +708,20 @@ class ShellState extends State<Shell> {
       }).catchError((_) {});
     }
     final kmh = spd * 3.6;
-    if (limit != null && kmh > limit! + 7 && t0.difference(speedWarnAt).inSeconds > 45) {
+    final warn = cfg.s('speedWarn');
+    if (warn != 'off' && limit != null && kmh > limit! + (int.tryParse(warn) ?? 0) + 1 && t0.difference(speedWarnAt).inSeconds > 45) {
       speedWarnAt = t0;
-      speaker.say('انتبه، تجاوزت السرعة المسموحة');
+      if (!sim) oversThisTrip++;
+      speaker.say('انتبه، تجاوزت السرعة المسموحة', kind: 'alert');
+    }
+    // tiredness: a reminder every two hours of driving
+    if (cfg.b('fatigue') && !sim) {
+      final hrs = t0.difference(driveStart).inMinutes ~/ 120;
+      if (hrs > fatigueSaid) {
+        fatigueSaid = hrs;
+        speaker.say('صار لك ساعتين تسوق، خذ استراحة قصيرة', kind: 'alert');
+        _toast('☕ صار لك ساعتين تسوق، خذ استراحة');
+      }
     }
     final now = DateTime.now();
     if (now.difference(hudAt).inMilliseconds > 250) {
@@ -567,17 +746,20 @@ class ShellState extends State<Shell> {
     if (dest == null) return;
     rerouting = true;
     lastReroute = DateTime.now();
-    speaker.say('خرجت عن المسار، جارٍ حساب مسار جديد', urgent: true);
+    speaker.say('خرجت عن المسار، جارٍ حساب مسار جديد', urgent: true, kind: 'info');
     try {
-      final rs = await fetchRoutes(p, dest!.ll, alts: false, bearing: course);
+      final rs = await _routesTo(p, dest!.ll, alts: false, bearing: course);
       route = rs.first;
       routes = rs;
       sel = 0;
       along = 0;
+      gpsAlong = 0;
+      dispAlong = 0;
+      gpsOff = 0;
       said.clear();
       lineAt = -99;
       await _drawRoutes();
-      speaker.say('تم تحديث المسار');
+      speaker.say('تم تحديث المسار', kind: 'info');
     } catch (_) {
       lastReroute = DateTime.now().subtract(const Duration(seconds: 5));
     } finally {
@@ -588,6 +770,20 @@ class ShellState extends State<Shell> {
   void stopDrive({bool arrived = false}) {
     simTimer?.cancel();
     simTimer = null;
+    loopTimer?.cancel();
+    loopTimer = null;
+    accSub?.cancel();
+    accSub = null;
+    if (!sim && drivenM > 300) {
+      final n = DateTime.now();
+      cfg.set('trips', cfg.g<int>('trips') + 1);
+      cfg.set('km', cfg.g<double>('km') + drivenM / 1000);
+      cfg.set('overs', cfg.g<int>('overs') + oversThisTrip);
+      cfg.setList('tripLog', [
+        ...cfg.list('tripLog'),
+        {'d': '${n.year}/${n.month}/${n.day}', 'to': dest?.name ?? '', 'm': drivenM.round(), 'min': n.difference(driveStart).inMinutes}
+      ].reversed.take(100).toList().reversed.toList());
+    }
     WakelockPlus.disable();
     map?.setGeoJsonSource('nx-car', _point(null, 0));
     pois = [];
@@ -601,7 +797,7 @@ class ShellState extends State<Shell> {
       dest = null;
     });
     _drawRoutes();
-    if (arrived) _toast('🏁 وصلت إلى وجهتك');
+    if (arrived) _toast(cfg.b('nCar') ? '🏁 وصلت! احفظ مكان سيارتك من "سيارتي"' : '🏁 وصلت إلى وجهتك');
     recenter();
   }
 
@@ -609,7 +805,6 @@ class ShellState extends State<Shell> {
     following = true;
     if (mode == Mode.drive && route != null) {
       hud.value = hud.value.copy(following: true);
-      if (!sim) map?.updateMyLocationTrackingMode(MyLocationTrackingMode.trackingGps);
       return;
     }
     map?.animateCamera(CameraUpdate.newCameraPosition(CameraPosition(target: me ?? kBaghdad, zoom: 15.5, bearing: 0, tilt: 0)));
@@ -621,14 +816,9 @@ class ShellState extends State<Shell> {
     hud.value = hud.value.copy(following: false);
   }
 
-  void setDark(bool v) => setMapKind(v ? 'dark' : 'light');
-
-
   void setVoice(bool v) {
-    setState(() => speaker.enabled = v);
-    prefs?.setBool('voice', v);
+    cfg.set('voiceMode', v ? 'normal' : 'off');
     if (!v) speaker.stop();
-    hud.value = hud.value.copy();
   }
 
   Future<void> openTelegram([String? text]) async {
@@ -649,6 +839,10 @@ class ShellState extends State<Shell> {
   void dispose() {
     posSub?.cancel();
     simTimer?.cancel();
+    loopTimer?.cancel();
+    accSub?.cancel();
+    clock?.cancel();
+    cfg.removeListener(_applyCfg);
     super.dispose();
   }
 
@@ -659,9 +853,17 @@ class ShellState extends State<Shell> {
       key: ValueKey('${home ? 'h' : 'f'}${style.hashCode}'),
       styleString: style,
       initialCameraPosition: CameraPosition(target: me ?? kBaghdad, zoom: home ? 14.8 : 15.5, tilt: threeD ? 50 : 0),
-      onMapCreated: (c) => home ? homeMap = c : map = c,
-      onStyleLoadedCallback: home ? () => debugPrint('NAVIX_NATIVE_READY') : _onStyle,
-      myLocationEnabled: home ? true : showPuck,
+      onMapCreated: (c) {
+        if (home) {
+          homeMap = c;
+          homeStyleReady = false;
+        } else {
+          map = c;
+          styleReady = false;
+        }
+      },
+      onStyleLoadedCallback: home ? _onHomeStyle : _onStyle,
+      myLocationEnabled: home ? !cfg.b('vHome') : showPuck,
       myLocationRenderMode: MyLocationRenderMode.gps,
       compassEnabled: !home,
       compassViewPosition: CompassViewPosition.topLeft,
@@ -710,12 +912,21 @@ class ShellState extends State<Shell> {
       child: Scaffold(
         backgroundColor: pal.bg,
         body: Stack(children: [
-          if (full) RepaintBoundary(child: _map(home: false, pad: pad)),
+          if (full)
+            RepaintBoundary(
+              child: Listener(
+                // a finger on the map while driving = the driver wants to look around
+                onPointerMove: (e) {
+                  if (mode == Mode.drive && e.delta.distance > 2) _stopFollowing();
+                },
+                child: _map(home: false, pad: pad),
+              ),
+            ),
           if (mode == Mode.browse && tab == 0) Positioned.fill(child: _homePage(pad)),
           if (mode == Mode.explore) ..._explore(pad),
           if (mode == Mode.preview) ..._preview(pad),
           if (mode == Mode.drive) _driveUi(pad),
-          if (mode == Mode.browse && tab == 1) Positioned.fill(child: ProfilePage(pal: pal, shell: this)),
+          if (mode == Mode.browse && tab == 1) Positioned.fill(child: ProfilePage(shell: this)),
           if (mode == Mode.browse) Positioned(left: 0, right: 0, bottom: 0, child: _bottomBar(pad)),
         ]),
       ),
@@ -999,7 +1210,7 @@ class ShellState extends State<Shell> {
     final r = routes[i], on = i == sel;
     final turns = r.steps.where((s) => s.type != 'depart' && s.type != 'arrive' && s.modifier != 'straight').length;
     final ix = i.clamp(0, 2);
-    final label = ['الأسرع', 'بديل', 'بديل'][ix];
+    final label = [const {'shortest': 'الأقصر', 'safest': 'الأكثر أماناً'}[cfg.s('routePref')] ?? 'الأسرع', 'بديل', 'بديل'][ix];
     final color = [Pal.green, const Color(0xFFF59E0B), pal.muted][ix];
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -1110,8 +1321,8 @@ class ShellState extends State<Shell> {
                   height: 74,
                   decoration: BoxDecoration(shape: BoxShape.circle, color: pal.surface, border: Border.all(color: pal.glassB, width: 2), boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 12)]),
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Text('${(h.speed * 3.6).round()}', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: pal.text, height: 1)),
-                    Text('km/h', style: TextStyle(fontSize: 11, color: pal.muted)),
+                    Text('${(h.speed * (kMiles ? 2.23694 : 3.6)).round()}', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: pal.text, height: 1)),
+                    Text(kMiles ? 'mph' : 'km/h', style: TextStyle(fontSize: 11, color: pal.muted)),
                   ]),
                 ),
               ),
@@ -1255,73 +1466,3 @@ class _SearchSheetState extends State<SearchSheet> {
 }
 
 // ---------------- profile, settings, support ----------------
-class ProfilePage extends StatelessWidget {
-  final Pal pal;
-  final ShellState shell;
-  const ProfilePage({super.key, required this.pal, required this.shell});
-
-  Widget _row(IconData ic, Color c, String t, String? sub, VoidCallback onTap, {Widget? trailing}) => ListTile(
-        onTap: onTap,
-        leading: Container(width: 38, height: 38, decoration: BoxDecoration(color: c.withValues(alpha: .15), borderRadius: BorderRadius.circular(11)), child: Icon(ic, color: c, size: 21)),
-        title: Text(t, style: TextStyle(color: pal.text, fontWeight: FontWeight.w700)),
-        subtitle: sub == null ? null : Text(sub, style: TextStyle(color: pal.muted, fontSize: 12)),
-        trailing: trailing ?? Icon(Icons.chevron_left, color: pal.muted),
-      );
-
-  Widget _group(String title, List<Widget> rows) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(padding: const EdgeInsets.fromLTRB(8, 18, 8, 8), child: Text(title, style: TextStyle(color: pal.muted, fontWeight: FontWeight.w700))),
-        Container(decoration: BoxDecoration(color: pal.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: pal.glassB)), child: Column(children: rows)),
-      ]);
-
-  @override
-  Widget build(BuildContext context) {
-    final pad = MediaQuery.of(context).padding;
-    return Container(
-      color: pal.bg,
-      child: ListView(padding: EdgeInsets.fromLTRB(16, pad.top + 16, 16, pad.bottom + 120), children: [
-        Row(children: [
-          Container(
-              width: 60,
-              height: 60,
-              decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [Pal.blue, Color(0xFF00E5FF)])),
-              child: const Center(child: Text('N', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Colors.white)))),
-          const SizedBox(width: 14),
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('سائق Navix', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: pal.text)),
-            Text('النسخة الأصلية $kVersion', style: TextStyle(color: pal.muted, fontSize: 13)),
-          ]),
-        ]),
-        _group('الإعدادات', [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('نمط الخريطة', style: TextStyle(color: pal.text, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 10),
-              SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(value: 'dark', label: Text('داكن')),
-                  ButtonSegment(value: 'light', label: Text('فاتح')),
-                  ButtonSegment(value: 'satellite', label: Text('قمر صناعي')),
-                ],
-                selected: {shell.mapKind},
-                onSelectionChanged: (v) => shell.setMapKind(v.first),
-              ),
-            ]),
-          ),
-          _row(Icons.view_in_ar_outlined, const Color(0xFF14B8A6), 'بنايات مجسمة 3D', 'أجمل، بس أثقل على الأجهزة الضعيفة', () => shell.setThreeD(!shell.threeD),
-              trailing: Switch(value: shell.threeD, onChanged: shell.setThreeD)),
-          _row(Icons.record_voice_over_outlined, const Color(0xFF0EA5E9), 'الإرشاد الصوتي', 'تعليمات المنعطفات بالعربي', () => shell.setVoice(!shell.speaker.enabled),
-              trailing: Switch(value: shell.speaker.enabled, onChanged: shell.setVoice)),
-        ]),
-        _group('الدعم والملاحظات', [
-          _row(Icons.bug_report_outlined, const Color(0xFFEF4444), 'بلّغ عن مشكلة', 'شي ما يشتغل صح', () => shell.openTelegram('🐞 مشكلة — Navix Native $kVersion\n\n')),
-          _row(Icons.lightbulb_outline, const Color(0xFFF59E0B), 'اقترح فكرة', 'شي تحب نضيفه', () => shell.openTelegram('💡 اقتراح — Navix Native $kVersion\n\n')),
-          _row(Icons.send_outlined, const Color(0xFF0EA5E9), 'كلّم المطوّر', '@G6_vip', () => shell.openTelegram()),
-        ]),
-        const SizedBox(height: 22),
-        Center(child: Text('Navix $kVersion · من تطوير HUSSEIN ALI', style: TextStyle(color: pal.muted, fontSize: 12))),
-        Center(child: Text('© 2026 جميع الحقوق محفوظة', style: TextStyle(color: pal.muted, fontSize: 12))),
-      ]),
-    );
-  }
-}

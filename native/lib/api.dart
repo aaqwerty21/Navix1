@@ -42,18 +42,27 @@ class RouteInfo {
   RouteInfo(this.line, this.seconds, this.meters, this.steps);
 }
 
-Future<List<RouteInfo>> fetchRoutes(LatLng a, LatLng b, {bool alts = true, double? bearing}) async {
+/// [exclude]: road classes to avoid ('toll', 'motorway'). If the server can't avoid them,
+/// it falls back to a normal route rather than failing.
+Future<List<RouteInfo>> fetchRoutes(LatLng a, LatLng b, {bool alts = true, double? bearing, List<String> exclude = const [], bool noUturn = false}) async {
   final path = '${a.longitude},${a.latitude};${b.longitude},${b.latitude}';
-  final q = 'overview=full&geometries=geojson&steps=true&alternatives=${alts ? 3 : 'false'}${bearing != null ? '&bearings=${bearing.round()},60;&radiuses=60;unlimited' : ''}';
+  final base = 'overview=full&geometries=geojson&steps=true&alternatives=${alts ? 3 : 'false'}${bearing != null ? '&bearings=${bearing.round()},60;&radiuses=60;unlimited' : ''}${noUturn ? '&continue_straight=true' : ''}';
+  final tries = <String>[
+    if (exclude.isNotEmpty) '$base&exclude=${exclude.join(',')}',
+    if (exclude.length > 1) '$base&exclude=${exclude.first}',
+    base,
+  ];
   Object? last;
-  for (final host in ['https://router.project-osrm.org/route/v1/driving', 'https://routing.openstreetmap.de/routed-car/route/v1/driving']) {
-    try {
-      final r = await http.get(Uri.parse('$host/$path?$q'), headers: ua).timeout(const Duration(seconds: 15));
-      final j = jsonDecode(utf8.decode(r.bodyBytes));
-      if (j['code'] != 'Ok') throw Exception(j['code']);
-      return [for (final rt in j['routes']) _parse(rt)];
-    } catch (e) {
-      last = e;
+  for (final q in tries) {
+    for (final host in ['https://router.project-osrm.org/route/v1/driving', 'https://routing.openstreetmap.de/routed-car/route/v1/driving']) {
+      try {
+        final r = await http.get(Uri.parse('$host/$path?$q'), headers: ua).timeout(const Duration(seconds: 15));
+        final j = jsonDecode(utf8.decode(r.bodyBytes));
+        if (j['code'] != 'Ok') throw Exception(j['code']);
+        return [for (final rt in j['routes']) _parse(rt)];
+      } catch (e) {
+        last = e;
+      }
     }
   }
   throw Exception('route: $last');
@@ -118,7 +127,15 @@ String stepIcon(NavStep s) {
   return '↑';
 }
 
+/// Set from the settings: show distances in miles and feet.
+bool kMiles = false;
+
 String distText(double m) {
+  if (kMiles) {
+    final mi = m / 1609.344;
+    if (mi >= 0.2) return '${mi.toStringAsFixed(mi >= 10 ? 0 : 1)} ميل';
+    return '${(m * 3.28084 / 50).round() * 50} قدم';
+  }
   if (m >= 1000) return '${(m / 1000).toStringAsFixed(m >= 10000 ? 0 : 1)} كم';
   return '${(m / 10).round() * 10} م';
 }

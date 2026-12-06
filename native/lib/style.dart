@@ -18,8 +18,10 @@ class MapStyles {
     return jsonDecode(jsonEncode(j)) as Map<String, dynamic>;
   }
 
-  /// kind: 'dark' | 'light' | 'satellite'
-  static Future<String> build(String kind, {bool threeD = false}) async {
+  static String mapbox(String key) => 'https://api.mapbox.com/v4/mapbox.satellite/{z}/{x}/{y}@2x.jpg90?access_token=$key';
+
+  /// kind: 'dark' | 'light' | 'satellite' | 'night' (dark with the lit main roads standing out)
+  static Future<String> build(String kind, {bool threeD = false, String mapboxKey = ''}) async {
     try {
       final st = await _get(kind == 'light' ? light : dark);
       final layers = (st['layers'] as List).cast<Map<String, dynamic>>();
@@ -31,6 +33,11 @@ class MapStyles {
           lay['text-field'] = ['coalesce', ['get', 'name:ar'], ['get', 'name']];
         }
         if (l['type'] == 'fill-extrusion') lay['visibility'] = threeD ? 'visible' : 'none';
+        if (kind == 'night' && l['type'] == 'line' && RegExp('road|highway|street|bridge|tunnel').hasMatch(id)) {
+          final major = RegExp('motorway|trunk|primary|secondary|major').hasMatch(id);
+          paint['line-color'] = major ? '#F5C46B' : '#5B6B8C';
+          if (major) paint['line-opacity'] = .95;
+        }
         if (kind == 'satellite') {
           final t = l['type'];
           if (t == 'background' || t == 'fill' || t == 'raster' || t == 'hillshade') {
@@ -54,10 +61,10 @@ class MapStyles {
       if (kind == 'satellite') {
         sources['nx-sat'] = {
           'type': 'raster',
-          'tiles': [sat],
-          'tileSize': 256,
+          'tiles': [mapboxKey.isNotEmpty ? mapbox(mapboxKey) : sat],
+          'tileSize': mapboxKey.isNotEmpty ? 512 : 256,
           'maxzoom': 19,
-          'attribution': 'Imagery © Esri, Maxar, Earthstar Geographics'
+          'attribution': mapboxKey.isNotEmpty ? '© Mapbox © Maxar' : 'Imagery © Esri, Maxar, Earthstar Geographics'
         };
         final first = layers.indexWhere((l) => l['type'] != 'background');
         layers.insert(first < 0 ? 0 : first, {'id': 'nx-sat', 'type': 'raster', 'source': 'nx-sat'});
