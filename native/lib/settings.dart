@@ -119,7 +119,11 @@ class Cfg extends ChangeNotifier {
     return 'dark';
   }
 
-  bool get darkUi => mapKind != 'light';
+  /// The app's look follows the theme only. The map style (satellite, safe night) is separate.
+  bool get darkUi {
+    final th = s('theme');
+    return th == 'dark' || (th == 'auto' && isNight);
+  }
   bool get threeD => b('threeD') && s('quality') != 'smooth';
   String get mapboxKey => s('satSrc') == 'mapbox' ? s('mbKey').trim() : '';
   String get vehicleKey => '${s('vShape')}|${g<int>('vColor')}|${s('vSize')}';

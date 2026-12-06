@@ -39,7 +39,7 @@ class Pal {
 }
 
 const kBaghdad = LatLng(33.3152, 44.3661);
-const kVersion = '3.5';
+const kVersion = '3.6';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -50,15 +50,23 @@ void main() {
 class NavixApp extends StatelessWidget {
   const NavixApp({super.key});
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => ListenableBuilder(
+      listenable: cfg,
+      builder: (context, _) {
+        SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent, statusBarIconBrightness: cfg.darkUi ? Brightness.light : Brightness.dark));
+        return MaterialApp(
         title: 'Navix',
         debugShowCheckedModeBanner: false,
         locale: const Locale('ar'),
         supportedLocales: const [Locale('ar'), Locale('en')],
         localizationsDelegates: const [GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
-        theme: ThemeData(useMaterial3: true, brightness: Brightness.dark, colorScheme: const ColorScheme.dark(primary: Color(0xFF00E5FF), secondary: Pal.blue)),
+        theme: cfg.darkUi
+            ? ThemeData(useMaterial3: true, brightness: Brightness.dark, colorScheme: const ColorScheme.dark(primary: Color(0xFF00E5FF), secondary: Pal.blue))
+            : ThemeData(useMaterial3: true, brightness: Brightness.light, colorScheme: const ColorScheme.light(primary: Color(0xFF1D4ED8), secondary: Pal.blue)),
         home: const Shell(),
       );
+      });
 }
 
 enum Mode { browse, explore, preview, drive }
@@ -186,7 +194,7 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
     setState(() {
       mapKind = k;
       threeD = t;
-      dark = k != 'light';
+      dark = cfg.darkUi;
     });
     if (sk != _styleKey) {
       _styleKey = sk;
