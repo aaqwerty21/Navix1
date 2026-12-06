@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'api.dart';
 import 'main.dart';
 import 'style.dart';
+import 'update.dart';
 
 // =====================================================================
 // Settings store (same options as the web Navix settings)
@@ -39,7 +40,7 @@ class Cfg extends ChangeNotifier {
     // profile
     'style': 'safe', 'trips': 0, 'km': 0.0, 'overs': 0, 'recent': '[]', 'tripLog': '[]',
     // notifications
-    'nUpdates': true, 'nCar': true, 'nTips': true, 'nNews': false,
+    'autoUpdate': true, 'nUpdates': true, 'nCar': true, 'nTips': true, 'nNews': false,
   };
 
   void load(SharedPreferences p) {
@@ -624,6 +625,8 @@ class GeneralPage extends StatelessWidget {
         sx.card([sx.check('العربية', true, () {}, sub: 'لغة التطبيق والإرشاد الصوتي')]),
         sx.label('الوحدات'),
         sx.card([sx.segRow('', 'units', const [('km', 'كيلومتر'), ('mi', 'ميل')])]),
+        sx.label('التحديثات'),
+        sx.card([sx.toggle('التحديث التلقائي', 'autoUpdate', sub: 'ينزّل النسخة الجديدة وحده ويفتح التثبيت')]),
       ]);
 }
 
@@ -1232,8 +1235,19 @@ class AboutPage extends StatelessWidget {
         ),
         Center(child: Text('Drive Smarter. Live Safer.', style: TextStyle(color: sx.pal.muted))),
         const SizedBox(height: 18),
+        ListenableBuilder(
+          listenable: Updater.i,
+          builder: (_, __) => sx.card([
+            sx.nav('📱', const Color(0xFF4F46E5), 'النسخة', 'v$kVersion${kBuild > 0 ? ' ($kBuild)' : ''}', () {}),
+            if (Updater.i.apkPath != null && Updater.i.hasUpdate)
+              sx.action('ثبّت تحديث ${Updater.i.remoteVersion}', Updater.i.install)
+            else
+              sx.action(Updater.i.progress != null ? 'جارٍ التنزيل ${(Updater.i.progress! * 100).round()}%' : 'تحقق من التحديث', () => Updater.i.check(shell, manual: true)),
+            if (Updater.i.status.isNotEmpty) sx.note(Updater.i.status),
+          ]),
+        ),
+        const SizedBox(height: 14),
         sx.card([
-          sx.nav('📱', const Color(0xFF4F46E5), 'النسخة', 'v$kVersion', () {}),
           sx.nav('👤', const Color(0xFF2563EB), 'من تطوير', 'HUSSEIN ALI', () {}),
           sx.nav('✈️', const Color(0xFF0284C7), 'تليكرام', '@G6_vip', () => shell.openTelegram()),
           sx.nav('📄', const Color(0xFF475569), 'التراخيص', '', () => showLicensePage(context: context, applicationName: 'Navix', applicationVersion: kVersion)),

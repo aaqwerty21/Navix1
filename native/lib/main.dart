@@ -17,6 +17,7 @@ import 'api.dart';
 import 'geo.dart';
 import 'settings.dart';
 import 'style.dart';
+import 'update.dart';
 import 'voice.dart';
 
 // ---------------- look (same colours as the web Navix) ----------------
@@ -38,7 +39,7 @@ class Pal {
 }
 
 const kBaghdad = LatLng(33.3152, 44.3661);
-const kVersion = '3.4';
+const kVersion = '3.5';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -82,7 +83,7 @@ class Shell extends StatefulWidget {
   State<Shell> createState() => ShellState();
 }
 
-class ShellState extends State<Shell> {
+class ShellState extends State<Shell> with WidgetsBindingObserver {
   MapLibreMapController? map;
   bool styleReady = false;
   bool dark = true;
@@ -153,6 +154,10 @@ class ShellState extends State<Shell> {
     OfflineMaps.i.refresh();
     // the automatic theme / safe night follow the clock
     clock = Timer.periodic(const Duration(minutes: 5), (_) => _applyCfg());
+    WidgetsBinding.instance.addObserver(this);
+    Future.delayed(const Duration(seconds: 4), () {
+      if (mounted) Updater.i.check(this);
+    });
     _initLocation();
   }
 
@@ -836,7 +841,13 @@ class ShellState extends State<Shell> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    if (s == AppLifecycleState.resumed) Updater.i.check(this);
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     posSub?.cancel();
     simTimer?.cancel();
     loopTimer?.cancel();
@@ -998,6 +1009,7 @@ class ShellState extends State<Shell> {
             ]),
           ),
         ),
+        UpdateBanner(pal: pal),
         const SizedBox(height: 14),
         ClipRRect(
           borderRadius: BorderRadius.circular(24),

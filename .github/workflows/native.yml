@@ -30,6 +30,16 @@ jobs:
           rm -rf build_app/lib build_app/test build_app/analysis_options.yaml
           cp -r native/lib build_app/lib
           bash native/patch_android.sh build_app
+      - name: Fixed signing key (so new versions install over the old one)
+        env:
+          KS: ${{ secrets.NAVIX_DEBUG_KS }}
+        run: |
+          if [ -n "$KS" ]; then
+            mkdir -p ~/.android && echo "$KS" | base64 -d > ~/.android/debug.keystore
+            echo "Using the fixed Navix signing key"
+          else
+            echo "::warning::NAVIX_DEBUG_KS secret is missing: this build has a random key and can't update an installed copy"
+          fi
       - name: Dependencies
         working-directory: build_app
         run: flutter pub get
@@ -38,7 +48,9 @@ jobs:
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - name: Build APK
         working-directory: build_app
-        run: flutter build apk --release --split-per-abi --build-number=${{ github.run_number }}
+        run: |
+          VER=$(grep -oP "kVersion = '\K[^']+" lib/main.dart)
+          flutter build apk --release --split-per-abi --build-name=$VER --build-number=${{ github.run_number }} --dart-define=NX_BUILD=${{ github.run_number }}
       - run: |
           ls -la build_app/build/app/outputs/flutter-apk/
           cp build_app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk Navix-Native.apk
@@ -83,7 +95,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          VER=$(grep -oP "kVersion = '\K[^']+" native/lib/main.dart)
+          python3 - "$VER" ${{ github.run_number }} <<'PY'
+          import json,sys
+          ver,build=sys.argv[1],int(sys.argv[2])
+          notes=json.load(open('native/changelog.json')).get(ver,[])
+          json.dump({'version':ver,'build':build,'notes':notes},open('version.json','w'),ensure_ascii=False)
+          PY
+          cat version.json
           gh release delete native-latest -y --cleanup-tag || true
-          gh release create native-latest Navix-Native.apk Navix-Native-old-phones.apk --latest=false \
+          gh release create native-latest Navix-Native.apk Navix-Native-old-phones.apk Navix-Native-x86_64.apk version.json --latest=false \
             --title "Navix Native (تجريبي) — build ${{ github.run_number }}" \
             --notes "نسخة Navix بمحرك خرائط أصلي. تنزل جنب التطبيق الحالي وما تحتاج تحذفه."
